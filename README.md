@@ -2,12 +2,12 @@
 
 ## 概要
 
-Van Layout Studioは、貨物車の荷室レイアウトを手軽に設計できるWebアプリケーションです。\
+貨物車の荷室レイアウトを手軽に設計できるWebアプリです。\
 3Dビューで荷室のレイアウトを設計でき、プレビューモードでは白背景への切り替え、道路の表示、三面図の表示などが可能です。\
 また、プレビューモードからワンクリックで画像の保存や印刷を行うことができます。
 
 **公開URL：**  
-[Van Layout Studioを起動](https://gualtan-3939.github.io/Van_Layout_Studio/)
+https://gualtan-3939.github.io/Van_Layout_Studio/
 
 ## 主な機能
 
