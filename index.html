@@ -687,11 +687,11 @@ function showDrawing(){
  view('背面図',rearX,sideY,D,H,p=>[rearX+(room.y-p[1])*k,sideY+(room.z-p[2])*k],p=>p[0],room.y,room.z);
  const table=(x,y,widths,rows,rh=20)=>{const w=widths.reduce((a,b)=>a+b,0);add('rect',{x,y,width:w,height:rows.length*rh,fill:'#fff',stroke:'#222','stroke-width':1});let xx=x;for(const cw of widths.slice(0,-1)){xx+=cw;line([xx,y],[xx,y+rows.length*rh],'#222');}rows.forEach((row,i)=>{if(i)line([x,y+i*rh],[x+w,y+i*rh],'#222');let cx=x;row.forEach((v,j)=>{const t=String(v);const e=add('text',{x:cx+widths[j]/2,y:y+i*rh+rh*.68,'font-size':Math.min(11,(widths[j]-8)/Math.max(1,[...t].length)),'text-anchor':'middle',fill:'#222','font-family':'sans-serif'});e.textContent=t;cx+=widths[j];});});};
  const tx=sw-m-460,ty=sh-m-72;
- const cell=(x,y,w,h,label,value='',size=12)=>{add('rect',{x,y,width:w,height:h,fill:'#fff',stroke:'#222','stroke-width':.8});if(label)txt(x+4,y+10,label,8,'start');if(value)txt(x+w/2,y+h*.72,value,Math.min(size,(w-8)/Math.max(1,[...String(value)].length)*1.5));};
+ const cell=(x,y,w,h,label,value='',size=12)=>{add('rect',{x,y,width:w,height:h,fill:'#fff',stroke:'#222','stroke-width':.8});if(label)txt(x+4,y+8,label,7,'start');if(value){const fs=Math.min(size,h<=24?10:12,(w-8)/Math.max(1,[...String(value)].length));txt(x+w/2,h<=24?y+h-3:y+h*.76,value,fs);}};
  cell(tx,ty,108,24,'車種',$('vehicle').selectedOptions[0].textContent);cell(tx,ty+24,108,24,'仕様',$('body').selectedOptions[0].textContent);cell(tx,ty+48,108,24,'作成日',new Date().toLocaleDateString('ja-JP'));
  for(let i=0;i<3;i++)cell(tx+108+i*36,ty+24,36,48,['作成','検認','承認'][i]);
- cell(tx+108,ty,108,24,'単位','mm');cell(tx+216,ty,64,24,'尺度','可変');cell(tx+216,ty+24,64,48,'投影法','第三角法',10);
- cell(tx+280,ty,144,36,'品名',currentLayout||'荷室レイアウト');cell(tx+280,ty+36,144,36,'図番','');cell(tx+424,ty,36,36,'葉番','1/1');cell(tx+424,ty+36,36,36,'','A4');
+ cell(tx+108,ty,108,24,'単位','mm');cell(tx+216,ty,64,24,'尺度','');cell(tx+216,ty+24,64,48,'投影法','第三角法',10);
+ cell(tx+280,ty,144,36,'品名','');cell(tx+280,ty+36,144,36,'図番','');cell(tx+424,ty,36,36,'','');cell(tx+424,ty+36,36,36,'','A4');
  const rx=m,ry=sh-m-60;
  table(rx,ry,[32,68,180,42,42],[['改訂','日付','内容','担当','承認'],['','','','',''],['','','','',''],['','','','',''],['','','','','']],12);
 

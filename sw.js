@@ -1,4 +1,4 @@
-const CACHE='van-layout-v88-pwa-1';
+const CACHE='van-layout-v89-pwa-1';
 const ROOT=new URL('./',self.location.href).href;
 const KEY='van-layout-'+ROOT+'-';
 const NAME=KEY+CACHE;
