@@ -141,7 +141,7 @@ body.mobileUI:not(.preview) .mobileRotate{display:flex;position:absolute;right:8
 <nav class="mobileNav"><button id="mobileAdd">追加</button><button id="mobileEdit">寸法・位置</button></nav></main>
 <div id="partMenu" hidden><button id="menuResize" type="button">サイズの変更</button><button id="menuDuplicate" type="button">複製</button><button id="menuDelete" type="button" class="danger">消去</button></div>
 <dialog id="clearDialog"><h3>警告：全てクリア</h3><p>現在配置している全てのパーツを消去し、荷室寸法を初期値に戻します。</p><p>未保存の変更は失われます。保存済みレイアウト・登録パーツ・設定は削除されません。</p><p>本当に全てクリアしますか？</p><div class="row"><button id="clearCancel" type="button" autofocus>キャンセル</button><button id="clearConfirm" type="button" class="danger">全てクリア</button></div></dialog><dialog id="settingsDialog"><h3>描画設定</h3><label for="aaQuality">アンチエイリアス</label><select id="aaQuality"><option value="1">無し</option><option value="1.5">低</option><option value="2">中</option><option value="3">高</option><option value="4">最高</option></select><p>WebGL GPU描画（非対応環境では従来方式）。高画質ほど描画負荷が増加します。</p><button id="settingsClose" type="button">閉じる</button></dialog>
-<dialog id="mobileMainMenu"><h3>メニュー</h3><button id="mobileFile">ファイル</button><button id="mobileRoom">荷室設定</button><button id="mobileCatalog">パーツの登録</button><button id="mobileSettings">設定</button><button id="mobileMenuClose">閉じる</button></dialog>
+<dialog id="mobileMainMenu"><h3>メニュー</h3><button id="mobileFile">ファイル</button><button id="mobileRoom">荷室設定</button><button id="mobileCatalog">パーツの登録</button><button id="mobileSettings">設定</button><button id="manualUpdate">アップデートを確認</button><button id="mobileMenuClose">閉じる</button></dialog>
 <dialog id="mobileMenuDialog"><div id="mobileMenuContent"></div><button id="mobileContentClose">閉じる</button></dialog>
 <dialog id="layoutDialog"><h3 id="layoutDialogTitle">レイアウト</h3><p class="notice">Van Layout Studio / Layouts</p><div id="layoutFiles" class="catalogList" style="max-height:45vh;overflow:auto"></div><div id="layoutNameArea"><label for="layoutName">ファイル名</label><input id="layoutName" maxlength="100" placeholder="レイアウト名"></div><p id="layoutMessage" class="notice" role="status"></p><div class="row"><button id="layoutConfirm" class="primary">保存</button><button id="layoutRemove" class="danger">削除</button><button id="layoutCancel">閉じる</button></div></dialog><dialog id="catalogDialog"><h3>パーツの登録</h3><div id="catalogManage" class="catalogList"></div><label>名称</label><input id="catName" maxlength="120"><div class="row"><div><label>幅 X (mm)</label><input id="catW" type="number" min="1"></div><div><label>奥行 Y (mm)</label><input id="catD" type="number" min="1"></div><div><label>高さ Z (mm)</label><input id="catH" type="number" min="1"></div></div><label>パーツの種類</label><select id="catType"><option>充電工具</option><option>ケース</option><option>収納</option><option>その他</option></select><label>色</label><input id="catColor" type="color" value="#62a7b9"><div class="row"><button id="catNew">新規登録</button><button id="catUpdate">変更保存</button></div><div class="row"><button id="catUp">↑ 上へ</button><button id="catDown">↓ 下へ</button><button id="catDelete" class="danger">消去</button></div><p class="notice">登録内容は端末内に保存されます。配置済みパーツには影響しません。</p><button id="catClose">閉じる</button></dialog><script>
 (()=>{
@@ -364,16 +364,17 @@ function drawCab(){
  const seats=[];
  // Seat rear edge at X=-100; each seat moves 100 mm outward.
  for(const yy of [room.y*.27-100,room.y*.73+100]){
- seats.push({x:-540,y:yy,z:280,w:460,d:420,h:100,c:'#70879a'},
- {x:-315,y:yy,z:350,w:115,d:420,h:510,c:'#52697b'},
+ seats.push({x:-571.25,y:yy,z:280,w:397.5,d:420,h:100,c:'#70879a'},
+ {x:-315,y:yy,z:280,w:115,d:420,h:580,c:'#52697b'},
  {x:-315,y:yy,z:860,w:110,d:230,h:140,c:'#52697b'});
  }
- cube({x:-1060,y:room.y/2,z:0,w:200,d:room.y-100,h:480,c:'#475766'});
+ cube({x:-1060,y:room.y/2,z:0,w:200,d:room.y-100,h:680,c:'#475766'});
  seats.forEach(p=>p.x+=157.5);
  // Shared seat pedestal: original front edge retained, rear edge at cargo front X=0.
  const baseFront=-520+157.5-450/2;
  seats.push({x:baseFront/2,y:room.y/2,z:0,w:-baseFront,d:room.y*.46+200+390,h:280,c:'#40596c'});
  seats.sort((a,b)=>depthOf([a.x,a.y,a.z+a.h/2])-depthOf([b.x,b.y,b.z+b.h/2])).forEach(cube);
+ cylinder(-905,room.y*.27-100,590-55*Math.tan(.35),25,120,'x','#52616e');
  cylinder(-850,room.y*.27-100,590,175,45,'x','#65717c');
 }
 function drawTires(){
@@ -818,25 +819,23 @@ try{const f=readFolder().find(x=>x.name===currentLayout);if(f){const d=f.data;sa
 })();
 </script>
 <script>
+const manualUpdate=document.getElementById('manualUpdate');
+manualUpdate.onclick=()=>{document.getElementById('mobileMainMenu').close();alert('更新機能はHTTPSで公開したPWAで利用できます。');};
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
  window.addEventListener('load', async () => {
-  try {
-   const reg = await navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'});
-   let offered = false, accepted = false;
-   function offer() {
-    if (!reg.waiting || !navigator.serviceWorker.controller || offered) return;
-    offered = true;
-    const b = document.createElement('button');
-    b.textContent = '新しいバージョンがあります・更新';
-    b.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);width:auto;max-width:90vw;z-index:99999;background:#147e9b;color:white;padding:12px;box-shadow:0 3px 15px #0008';
-    b.onclick = () => { if (!confirm('作業を保存してから更新してください。今すぐ更新しますか？')) return; if(reg.waiting){accepted=true;b.disabled=true;reg.waiting.postMessage({type:'SKIP_WAITING'});}else location.reload(); };
-    document.body.appendChild(b);
-   }
-   navigator.serviceWorker.addEventListener('controllerchange', () => { if(accepted) location.reload(); });
-   reg.addEventListener('updatefound', () => { const w=reg.installing; w?.addEventListener('statechange', () => {if(w.state==='installed') offer();}); });
-   offer(); reg.update().catch(()=>{});
-   document.addEventListener('visibilitychange',()=>{if(!document.hidden) reg.update().catch(()=>{});});
-  } catch(e) { console.warn('PWA registration failed',e); }
+  const sw=navigator.serviceWorker; let reg,accepted=false,box,bar,detail,title,button,checking=false;
+  function panel(){if(box)return;box=document.createElement('div');box.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);width:360px;max-width:90vw;box-sizing:border-box;z-index:99999;background:#19222e;color:#fff;padding:14px;border:1px solid #39c5e9;border-radius:10px;box-shadow:0 3px 15px #0008';box.setAttribute('role','status');title=document.createElement('div');bar=document.createElement('progress');bar.max=100;bar.style.cssText='width:100%;height:12px;accent-color:#39c5e9;margin:8px 0';detail=document.createElement('div');detail.style.fontSize='12px';button=document.createElement('button');button.hidden=true;button.style.cssText='margin-top:10px;width:100%;background:#147e9b;color:white';box.append(title,bar,detail,button);document.body.append(box);}
+  function status(message,description){panel();title.textContent=message;detail.textContent=description;bar.hidden=true;button.hidden=false;button.disabled=false;button.textContent="閉じる";button.onclick=()=>{box.remove();box=null;};}
+  function progress(d){if(!sw.controller)return;panel();bar.hidden=false;title.textContent='アップデートをダウンロード中';button.hidden=true;const n=d.loaded,t=d.total;const pct=t>0?Math.min(99,Math.floor(n/t*100)):null;if(pct===null)bar.removeAttribute('value');else bar.value=pct;detail.textContent=n.toLocaleString()+' / '+(t>0?t.toLocaleString():'不明')+' bytes'+(pct===null?'':' ・ '+pct+'%');}
+  function offer(){if(!reg?.waiting||!sw.controller)return;panel();bar.hidden=false;title.textContent='ダウンロード完了・更新できます';bar.value=100;detail.textContent=detail.textContent.replace(/ ・ \d+%$/,' ・ 100%');if(!detail.textContent)detail.textContent='100%';button.hidden=false;button.disabled=false;button.textContent='今すぐ更新';button.onclick=()=>{if(!confirm('作業を保存してから更新してください。今すぐ更新しますか？'))return;if(reg.waiting){accepted=true;button.disabled=true;title.textContent='更新を適用中…';reg.waiting.postMessage({type:'SKIP_WAITING'});}else location.reload();};}
+  sw.addEventListener('message',e=>{const d=e.data;if(d?.type==='UPDATE_PROGRESS')progress(d);if(d?.type==='UPDATE_FAILED'&&sw.controller){status('更新の取得に失敗しました','メニューから再試行できます。');}});
+  sw.addEventListener('controllerchange',()=>{if(accepted)location.reload();});
+  const watched=new WeakSet();
+  function watch(){const w=reg?.installing;if(!w||watched.has(w))return;watched.add(w);w.postMessage({type:'GET_PROGRESS'});w.addEventListener('statechange',()=>{if(w.state==='installed')offer();if(w.state==='redundant'&&sw.controller&&!reg.waiting)status('更新の取得に失敗しました','メニューから再試行できます。');});}
+  async function register(){if(reg)return reg;reg=await sw.register('./sw.js',{updateViaCache:'none'});reg.addEventListener('updatefound',watch);watch();return reg;}
+  async function check(manual=false){if(checking||accepted)return;checking=true;manualUpdate.disabled=true;try{await register();if(reg.waiting){offer();return;}if(manual){panel();title.textContent='アップデートを確認中…';detail.textContent='現在のバージョン：v92';bar.hidden=false;bar.removeAttribute('value');button.hidden=true;}await reg.update();watch();if(reg.waiting){offer();return;}if(reg.installing){reg.installing.postMessage({type:'GET_PROGRESS'});return;}if(manual)status('現在のバージョンは最新です','v92');}catch(e){if(manual)status('更新を確認できませんでした','インターネット接続を確認して、もう一度お試しください。');else console.warn('PWA update failed',e);}finally{checking=false;manualUpdate.disabled=false;}}
+  manualUpdate.onclick=()=>{document.getElementById('mobileMainMenu').close();check(true);};
+  check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
  });
 }
 </script></body>
