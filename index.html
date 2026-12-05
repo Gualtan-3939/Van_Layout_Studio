@@ -81,9 +81,23 @@ body:not(.mobileUI) #catalogDivider{display:block;height:18px;margin:4px 0 8px;c
 #catalogDivider::after{content:'';position:absolute;left:calc(50% - 14px);width:28px;top:6px;border-top:4px solid var(--muted);border-radius:4px}
 #catalogDivider:hover::before,#catalogDivider:focus-visible::before{border-color:var(--accent)}
 #catalogDivider:hover::after,#catalogDivider:focus-visible::after{border-color:var(--accent)}}
+#exitStudio{flex:none;width:34px;height:34px;padding:0;font-size:24px;line-height:1;margin-left:-6px}
+#exitStudio:hover,#exitDialogX:hover{background:#713d48;border-color:#ff9da9;color:white}
+#exitDialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;width:min(440px,92vw);padding:18px}
+#exitDialog::backdrop{background:#000a}
+#exitDialog .exitTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#exitDialog .exitTitle h3{margin:0}
+#exitDialogX{width:32px;height:32px;font-size:22px;padding:0}
+#exitDialog .row{flex-wrap:wrap}
+#exitDialog .row button{flex:1 1 100px;min-height:40px;white-space:nowrap}
+#studioClosedScreen{display:none}
+body.studioClosed header,body.studioClosed main,body.studioClosed #partMenu{display:none}
+body.studioClosed #studioClosedScreen{display:grid;min-height:100dvh;place-content:center;text-align:center;padding:24px}
+#studioClosedScreen button{max-width:260px;margin:16px auto 0}
+@media(max-width:620px){header{gap:8px}#exitStudio{margin-left:0;width:30px;height:30px}header .logo{font-size:12px;min-width:0}#settingsToggle{padding:7px 8px}}
 </style><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#10151d"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"></head>
 <body>
-<header><div class="logo">VAN <span>LAYOUT</span> STUDIO（ベータ版）</div><div class="sub">オフライン荷室3Dレイアウト設計ツール</div><button id="settingsToggle" type="button">☰ メニュー</button></header>
+<header><div class="logo">VAN <span>LAYOUT</span> STUDIO（ベータ版）</div><div class="sub">オフライン荷室3Dレイアウト設計ツール</div><button id="settingsToggle" type="button">☰ メニュー</button><button id="exitStudio" type="button" title="Van Layout Studioを終了" aria-label="Van Layout Studioを終了">×</button></header>
 <main>
 <aside class="panel">
  <div class="section" id="roomSettings">
@@ -152,6 +166,13 @@ body:not(.mobileUI) #catalogDivider{display:block;height:18px;margin:4px 0 8px;c
 </aside>
 <nav class="mobileNav"><button id="mobileAdd">追加</button><button id="mobileEdit">寸法・位置</button></nav></main>
 <div id="partMenu" hidden><button id="menuResize" type="button">サイズの変更</button><button id="menuDuplicate" type="button">複製</button><button id="menuDelete" type="button" class="danger">消去</button></div>
+<section id="studioClosedScreen" aria-labelledby="studioClosedTitle"><h2 id="studioClosedTitle">Van Layout Studio</h2><p>編集を終了しました。</p><p class="notice">この画面は閉じていただけます。</p><button id="resumeStudio" type="button" class="primary">編集画面を開く</button></section>
+<dialog id="exitDialog" aria-labelledby="exitDialogTitle" aria-describedby="exitDialogMessage">
+ <div class="exitTitle"><h3 id="exitDialogTitle">終了の確認</h3><button id="exitDialogX" type="button" aria-label="キャンセル">×</button></div>
+ <p id="exitDialogMessage">レイアウトが変更されています。保存しますか？</p>
+ <p id="exitError" role="alert" class="notice" style="color:#ffa1aa" hidden></p>
+ <div class="row"><button id="exitSave" class="primary" type="button">保存</button><button id="exitDiscard" type="button">保存しない</button><button id="exitCancel" type="button" autofocus>キャンセル</button></div>
+</dialog>
 <dialog id="clearDialog"><h3>警告：全てクリア</h3><p>現在配置している全てのパーツを消去し、荷室寸法を初期値に戻します。</p><p>未保存の変更は失われます。保存済みレイアウト・登録パーツ・設定は削除されません。</p><p>本当に全てクリアしますか？</p><div class="row"><button id="clearCancel" type="button" autofocus>キャンセル</button><button id="clearConfirm" type="button" class="danger">全てクリア</button></div></dialog><dialog id="settingsDialog"><h3>設定</h3><button id="drawingSettingsOpen" type="button">描画設定</button><button id="mobileCatalog">パーツの登録</button><button id="manualUpdate">アップデートを確認</button><button id="settingsClose" type="button">閉じる</button></dialog>
 <dialog id="drawingSettingsDialog"><h3>描画設定</h3><label for="aaQuality">アンチエイリアス</label><select id="aaQuality"><option value="1">無し</option><option value="1.5">低</option><option value="2">中</option><option value="3">高</option><option value="4">最高</option></select><p>WebGL GPU描画（非対応環境では従来方式）。高画質ほど描画負荷が増加します。</p><button id="drawingSettingsBack" type="button">設定に戻る</button></dialog>
 <dialog id="mobileMainMenu"><h3>メニュー</h3><button id="mobileFile">ファイル</button><button id="mobileRoom">荷室設定</button><button id="mobileSettings">設定</button><button id="mobileMenuClose">閉じる</button><div style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted)"><span id="appVersion"></span> · <a id="repoLink" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">GitHub リポジトリ</a></div></dialog>
@@ -163,7 +184,7 @@ const selectedIds=new Set();
 let inspectedId=null,lastTap=null;
 const mobileUI=matchMedia('(pointer: coarse)').matches;document.body.classList.toggle('mobileUI',mobileUI);
 let W=800,H=600, yaw=-0.72,pitch=0.72,scale=0.22,grid=true,selected=null,drag=null,centerX=1500,centerY=760;
-const BUILD=95, APP_VERSION='V'+Math.floor(BUILD/1000)+'.'+Math.floor(BUILD%1000/10)+'.'+BUILD%10;
+const BUILD=96, APP_VERSION='V'+Math.floor(BUILD/1000)+'.'+Math.floor(BUILD%1000/10)+'.'+BUILD%10;
 $('appVersion').textContent=APP_VERSION;window.APP_VERSION=APP_VERSION;
 {const host=location.hostname, repo=location.pathname.split('/').filter(Boolean)[0];const owner=host.endsWith('.github.io')?host.slice(0,-10):'';const a=$('repoLink');if(owner)a.href='https://github.com/'+owner+'/'+(repo&&repo!=='index.html'?encodeURIComponent(repo):owner+'.github.io');else{a.removeAttribute('href');a.textContent='GitHub リポジトリ（公開URLから特定不可）';}}
 const geometryDefaults={whLength:800,whWidth:210,whHeight:230,whRear:590,doorWidth:1085};
@@ -240,7 +261,7 @@ $('catNew').onclick=()=>saveCatalog(false);$('catUpdate').onclick=()=>saveCatalo
 function moveCatalog(delta){const entries=Object.entries(toolCases),i=entries.findIndex(([k])=>k===managePick),j=entries.map(([k,v],n)=>v.type===toolCases[managePick]?.type?n:-1).filter(n=>n>=0);const target=j[j.indexOf(i)+delta];if(i<0||target===undefined)return;[entries[i],entries[target]]=[entries[target],entries[i]];toolCases=Object.fromEntries(entries);persistCatalog();}
 $('catUp').onclick=()=>moveCatalog(-1);$('catDown').onclick=()=>moveCatalog(1);$('catClose').onclick=()=>$('catalogDialog').close();$('catalogDialog').addEventListener('keydown',e=>e.stopPropagation());refreshCatalog();
 let aaScale=1, rasterScale=1;
-function resize(){const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+function resize(){const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width||!r.height)return;W=r.width;H=r.height;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw()}
 window.addEventListener('resize',resize);
 let panX=0,panY=0,resizeMode=null,previewMode=false,roadVisible=false,whiteBackground=false;
 function proj(p){let [x,y,z]=p;x-=centerX;y-=centerY;let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let a=x*cy-y*sy,b=x*sy+y*cy;return [W/2+panX+a*scale,H*.56+panY+(b*sp-z*cp)*scale]}
@@ -657,7 +678,7 @@ $('importJson').onclick=()=>$('loadFile').click();$('loadFile').onchange=async e
 $('reset').onclick=()=>{const d=$('clearDialog');if(!d.open)d.showModal();};
 $('clearCancel').onclick=()=>$('clearDialog').close();
 $('clearDialog').addEventListener('keydown',e=>e.stopPropagation());
-$('clearConfirm').onclick=()=>{currentLayout=null;updateLayoutName();parts=[];selectPart(null);nextId=1;applyPreset();renderList();editSelected();draw();saveDevice();$('clearDialog').close();if($('mobileMenuDialog').open)$('mobileMenuDialog').close();};
+$('clearConfirm').onclick=()=>{currentLayout=null;updateLayoutName();parts=[];selectPart(null);nextId=1;applyPreset();savedLayout=layoutSnapshot();renderList();editSelected();draw();saveDevice();$('clearDialog').close();if($('mobileMenuDialog').open)$('mobileMenuDialog').close();};
 $('grid').onclick=()=>{if(drawingMode)return;grid=!grid;$('grid').textContent='グリッド '+(grid?'ON':'OFF');draw()};
 function hitTest(mx,my){if(mx<0||my<0||mx>=W||my>=H)return null;const id=pickAt(mx,my)[0];return parts.find(p=>p.id===id&&!!p.ceiling===ceilingMode)||null;}
 $('ceilingEdit').onclick=()=>{if(resizeMode)finishResize();ceilingMode=!ceilingMode;selectPart(null);renderList();editSelected();$('ceilingEdit').textContent="上面編集 "+(ceilingMode?"ON":"OFF");draw();};
@@ -886,13 +907,21 @@ function touchEnd(e){if(e.pointerType!=='touch')return;e.stopImmediatePropagatio
 for(const [type,fn] of [['pointerdown',touchDown],['pointermove',touchMove],['pointerup',touchEnd],['pointercancel',touchEnd]])canvas.addEventListener(type,fn,{capture:true,passive:false});
 
 const deviceKey='van-layout-studio.workspace.v1';
-let currentLayout=null;
+let currentLayout=null,savedLayout=null,freshLayout=null;
+function layoutSnapshot(){return JSON.stringify({room,parts,vehicle:$('vehicle').value,body:$('body').value});}
+function isLayoutDirty(){return savedLayout!==null&&layoutSnapshot()!==savedLayout;}
+function snapshotFromData(d){
+ if(!d||!d.room||!validRoom(normalizeRoom(d.room))||!Array.isArray(d.parts))throw Error('invalid saved layout');
+ const r=normalizeRoom(d.room);
+ return JSON.stringify({room:r,parts:d.parts.map(p=>({...p,type:partType(p)})),vehicle:d.vehicle,body:d.body});
+}
 let deviceReady=false,deviceLast='',deviceTimer=0;
-function deviceSnapshot(){return JSON.stringify({room,parts,vehicle:$('vehicle').value,body:$('body').value,aaScale,grid,roadVisible,whiteBackground,currentLayout});}
-function saveDevice(){if(!deviceReady)return;clearTimeout(deviceTimer);deviceTimer=0;const data=deviceSnapshot();if(data===deviceLast)return;try{localStorage.setItem(deviceKey,data);deviceLast=data;$('deviceSaveStatus').textContent='端末内に自動保存済み';}catch(e){$('deviceSaveStatus').textContent='端末内保存に失敗しました。JSON書き出しを使用してください。';}}
+function deviceSnapshot(){return JSON.stringify({room,parts,vehicle:$('vehicle').value,body:$('body').value,aaScale,grid,roadVisible,whiteBackground,currentLayout,layoutBaseline:savedLayout});}
+function saveDevice(){if(!deviceReady)return false;clearTimeout(deviceTimer);deviceTimer=0;const data=deviceSnapshot();if(data===deviceLast)return true;try{localStorage.setItem(deviceKey,data);deviceLast=data;$('deviceSaveStatus').textContent='端末内に自動保存済み';return true;}catch(e){$('deviceSaveStatus').textContent='端末内保存に失敗しました。JSON書き出しを使用してください。';return false;}}
 function queueDeviceSave(){if(!deviceReady||deviceTimer)return;deviceTimer=setTimeout(saveDevice,250);}
-function restoreDevice(){try{const raw=localStorage.getItem(deviceKey);if(!raw)return;const d=JSON.parse(raw);if(!d.room||!validRoom(normalizeRoom(d.room))||![d.room.x,d.room.y,d.room.z].every(v=>Number.isFinite(v)&&v>0)||!Array.isArray(d.parts)||d.parts.some(p=>!fits(p,d.room)||![p.x,p.y,p.z,p.id].every(Number.isFinite)||typeof p.name!=='string'||!/^#[0-9a-f]{6}$/i.test(p.c)))throw Error('invalid workspace');currentLayout=typeof d.currentLayout==='string'?d.currentLayout:null;room=normalizeRoom(d.room);parts=d.parts;parts.forEach(p=>p.type=partType(p));nextId=Math.max(0,...parts.map(p=>p.id))+1;wheelHouses=fixedWheelHouses();if(Object.hasOwn(presets,d.vehicle))$('vehicle').value=d.vehicle;if(Object.hasOwn(presets[$('vehicle').value],d.body))$('body').value=d.body;syncRoomInputs();centerY=room.y/2;if([1,1.5,2,3,4].includes(d.aaScale))aaScale=d.aaScale;$('aaQuality').value=aaScale;grid=d.grid!==false;roadVisible=!!d.roadVisible;whiteBackground=!!d.whiteBackground;for(const [id,label,on] of [['grid','グリッド',grid],['roadPreview','二車線道路',roadVisible],['whitePreview','白背景',whiteBackground]]){$(id).textContent=label+' '+(on?'ON':'OFF');$(id).setAttribute('aria-pressed',String(on));}renderList();editSelected();deviceLast=deviceSnapshot();$('deviceSaveStatus').textContent='端末内のデータを復元しました';}catch(e){$('deviceSaveStatus').textContent='端末内データを復元できませんでした。';}}
-applyPreset();restoreDevice();resize();scale=Math.min(scale,W/(room.x+1500),H/(room.z+1600));centerX=(room.x-1320)/2;draw();
+function restoreDevice(){try{const raw=localStorage.getItem(deviceKey);if(!raw)return;const d=JSON.parse(raw);if(!d.room||!validRoom(normalizeRoom(d.room))||![d.room.x,d.room.y,d.room.z].every(v=>Number.isFinite(v)&&v>0)||!Array.isArray(d.parts)||d.parts.some(p=>!fits(p,d.room)||![p.x,p.y,p.z,p.id].every(Number.isFinite)||typeof p.name!=='string'||!/^#[0-9a-f]{6}$/i.test(p.c)))throw Error('invalid workspace');currentLayout=typeof d.currentLayout==='string'?d.currentLayout:null;room=normalizeRoom(d.room);parts=d.parts;parts.forEach(p=>p.type=partType(p));nextId=Math.max(0,...parts.map(p=>p.id))+1;wheelHouses=fixedWheelHouses();if(Object.hasOwn(presets,d.vehicle))$('vehicle').value=d.vehicle;if(Object.hasOwn(presets[$('vehicle').value],d.body))$('body').value=d.body;syncRoomInputs();centerY=room.y/2;if([1,1.5,2,3,4].includes(d.aaScale))aaScale=d.aaScale;$('aaQuality').value=aaScale;grid=d.grid!==false;roadVisible=!!d.roadVisible;whiteBackground=!!d.whiteBackground;for(const [id,label,on] of [['grid','グリッド',grid],['roadPreview','二車線道路',roadVisible],['whitePreview','白背景',whiteBackground]]){$(id).textContent=label+' '+(on?'ON':'OFF');$(id).setAttribute('aria-pressed',String(on));}renderList();editSelected();if(!currentLayout&&typeof d.layoutBaseline==='string'){try{savedLayout=snapshotFromData(JSON.parse(d.layoutBaseline));}catch(e){}}
+ deviceLast=raw;$('deviceSaveStatus').textContent='端末内のデータを復元しました';}catch(e){$('deviceSaveStatus').textContent='端末内データを復元できませんでした。';}}
+applyPreset();freshLayout=layoutSnapshot();savedLayout=freshLayout;restoreDevice();resize();scale=Math.min(scale,W/(room.x+1500),H/(room.z+1600));centerX=(room.x-1320)/2;draw();
 // Startup camera animation: two complete turns, ending at the original view.
 function playStartupIntro(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -929,9 +958,8 @@ window.addEventListener('beforeunload',saveDevice);
 playStartupIntro();
 
 // Warn before leaving a layout that differs from the last saved/loaded state.
-const layoutSnapshot=()=>JSON.stringify({room,parts,vehicle:$('vehicle').value,body:$('body').value});
-let savedLayout=layoutSnapshot();
-function warnBeforeUnload(e){saveDevice();if(deviceSnapshot()===deviceLast||layoutSnapshot()===savedLayout)return;e.preventDefault();e.returnValue='';}
+let exitingStudio=false,exitAfterNaming=false;
+function warnBeforeUnload(e){if(exitingStudio||!isLayoutDirty())return;e.preventDefault();e.returnValue=true;}
 window.addEventListener('beforeunload',warnBeforeUnload);
 const layoutFolderKey='van-layout-studio.Layouts.v1';
 let layoutMode='open',layoutSelected=null;
@@ -942,15 +970,64 @@ function confirmReplace(){return layoutSnapshot()===savedLayout||confirm('現在
 function layoutData(){return JSON.parse(JSON.stringify({app:'Van Layout Studio',version:2,room,wheelHouses,vehicle:$('vehicle').value,body:$('body').value,parts}));}
 function storeLayout(name,overwrite){const list=readFolder(),i=list.findIndex(x=>x.name===name);if(i>=0&&!overwrite&&!confirm('同じ名前のレイアウトを上書きしますか？'))return false;const item={name,updated:Date.now(),data:layoutData()};if(i<0)list.push(item);else list[i]=item;writeFolder(list);currentLayout=name;savedLayout=layoutSnapshot();updateLayoutName();saveDevice();return true;}
 function renderLayoutFiles(){const el=$('layoutFiles');el.replaceChildren();const list=readFolder().sort((a,b)=>b.updated-a.updated);if(!list.length){const p=document.createElement('p');p.className='notice';p.textContent='保存済みのレイアウトはありません。';el.append(p);}for(const f of list){const b=document.createElement('button'),n=document.createElement('span'),t=document.createElement('small');b.type='button';b.classList.toggle('active',f.name===layoutSelected);n.textContent=f.name;t.textContent=new Date(f.updated).toLocaleString('ja-JP');b.append(n,t);b.onclick=()=>{layoutSelected=f.name;if(layoutMode==='save')$('layoutName').value=f.name;renderLayoutFiles();};el.append(b);}$('layoutConfirm').disabled=layoutMode==='open'&&!layoutSelected;$('layoutRemove').disabled=!layoutSelected;}
-function showLayoutDialog(mode){layoutMode=mode;layoutSelected=null;$('layoutDialogTitle').textContent=mode==='save'?'名前を付けて保存':'レイアウトを読み込む';$('layoutNameArea').hidden=mode!=='save';$('layoutName').value=currentLayout||'';$('layoutConfirm').textContent=mode==='save'?'保存':'読み込み';$('layoutMessage').textContent='';try{renderLayoutFiles();$('layoutDialog').showModal();}catch(e){alert('保存フォルダにアクセスできません。JSON書き出しをご利用ください。');}}
+function showLayoutDialog(mode){layoutMode=mode;layoutSelected=null;$('layoutDialogTitle').textContent=mode==='save'?'名前を付けて保存':'レイアウトを読み込む';$('layoutNameArea').hidden=mode!=='save';$('layoutName').value=currentLayout||'';$('layoutConfirm').textContent=mode==='save'?'保存':'読み込み';$('layoutMessage').textContent='';try{renderLayoutFiles();$('layoutDialog').showModal();return true;}catch(e){alert('保存フォルダにアクセスできません。JSON書き出しをご利用ください。');return false;}}
 $('save').onclick=()=>{if(!currentLayout){showLayoutDialog('save');return;}try{if(storeLayout(currentLayout,true))$('deviceSaveStatus').textContent='レイアウトを上書き保存しました';}catch(e){alert('保存できませんでした。空き容量やブラウザ設定を確認してください。');}};
 $('saveAs').onclick=()=>showLayoutDialog('save');$('loadBtn').onclick=()=>showLayoutDialog('open');
-$('layoutConfirm').onclick=()=>{try{if(layoutMode==='save'){const name=$('layoutName').value.trim();if(!name){$('layoutMessage').textContent='名前を入力してください。';return;}if(!storeLayout(name,false))return;}else{const item=readFolder().find(x=>x.name===layoutSelected);if(!item||!confirmReplace())return;applyLayout(item.data);currentLayout=item.name;updateLayoutName();saveDevice();}$('layoutDialog').close();}catch(e){$('layoutMessage').textContent='保存または読み込みに失敗しました。';}};
-$('layoutRemove').onclick=()=>{if(!layoutSelected||!confirm('保存済みレイアウトを削除しますか？'))return;try{writeFolder(readFolder().filter(x=>x.name!==layoutSelected));if(currentLayout===layoutSelected){currentLayout=null;updateLayoutName();saveDevice();}layoutSelected=null;renderLayoutFiles();}catch(e){$('layoutMessage').textContent='削除できませんでした。';}};
-$('layoutCancel').onclick=()=>$('layoutDialog').close();$('layoutDialog').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===$('layoutName')){e.preventDefault();$('layoutConfirm').click();}});
+$('layoutConfirm').onclick=()=>{try{if(layoutMode==='save'){const name=$('layoutName').value.trim();if(!name){$('layoutMessage').textContent='名前を入力してください。';return;}if(!storeLayout(name,false))return;if(exitAfterNaming){exitAfterNaming=false;$('layoutDialog').close();finishStudioExit();return;}}else{const item=readFolder().find(x=>x.name===layoutSelected);if(!item||!confirmReplace())return;applyLayout(item.data);currentLayout=item.name;updateLayoutName();saveDevice();}$('layoutDialog').close();}catch(e){$('layoutMessage').textContent='保存または読み込みに失敗しました。';}};
+$('layoutRemove').onclick=()=>{if(!layoutSelected||!confirm('保存済みレイアウトを削除しますか？'))return;try{writeFolder(readFolder().filter(x=>x.name!==layoutSelected));if(currentLayout===layoutSelected){currentLayout=null;savedLayout=freshLayout;updateLayoutName();saveDevice();}layoutSelected=null;renderLayoutFiles();}catch(e){$('layoutMessage').textContent='削除できませんでした。';}};
+$('layoutCancel').onclick=()=>{exitAfterNaming=false;$('layoutDialog').close();};$('layoutDialog').addEventListener('cancel',()=>{exitAfterNaming=false;});$('layoutDialog').addEventListener('close',()=>{if(exitAfterNaming){exitAfterNaming=false;}});$('layoutDialog').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===$('layoutName')){e.preventDefault();$('layoutConfirm').click();}});
 updateLayoutName();
 // A restored draft may differ from its named saved file.
-try{const f=readFolder().find(x=>x.name===currentLayout);if(f){const d=f.data;savedLayout=JSON.stringify({room:d.room,parts:d.parts,vehicle:d.vehicle,body:d.body});}else if(currentLayout){currentLayout=null;updateLayoutName();}}catch(e){}
+try{if(currentLayout){const f=readFolder().find(x=>x.name===currentLayout);if(f)savedLayout=snapshotFromData(f.data);else{currentLayout=null;savedLayout=freshLayout;updateLayoutName();}}}catch(e){}
+saveDevice();
+
+// In-app close can offer choices; native window close can only use beforeunload.
+const exitDialog=$('exitDialog'),exitError=$('exitError');
+function exitStatus(message=''){exitError.textContent=message;exitError.hidden=!message;}
+function requestStudioExit(){
+ if(exitingStudio||exitDialog.open)return;
+ exitStatus();
+ if(!isLayoutDirty()){finishStudioExit();return;}
+ exitDialog.showModal();
+}
+function cancelStudioExit(){exitAfterNaming=false;exitDialog.close();exitStatus();}
+function finishStudioExit(){
+ if(exitDialog.open)exitDialog.close();
+ exitAfterNaming=false;exitingStudio=true;
+ saveDevice();closePartMenu();
+ document.querySelectorAll('.mobileOpen').forEach(p=>p.classList.remove('mobileOpen'));
+ document.body.classList.add('studioClosed');
+ // Some browsers/PWAs allow closing their own window; if not, leave an explicit end screen.
+ try{window.close();}catch(e){}
+}
+$('exitStudio').onclick=requestStudioExit;
+$('exitCancel').onclick=$('exitDialogX').onclick=cancelStudioExit;
+exitDialog.addEventListener('cancel',e=>{e.preventDefault();cancelStudioExit();});
+exitDialog.addEventListener('keydown',e=>e.stopPropagation());
+$('exitSave').onclick=()=>{
+ if(!currentLayout){
+  exitDialog.close();exitAfterNaming=true;
+  if(!showLayoutDialog('save')){exitAfterNaming=false;exitDialog.showModal();exitStatus('保存できませんでした。');}
+  return;
+ }
+ try{if(storeLayout(currentLayout,true))finishStudioExit();}catch(e){exitStatus('保存できませんでした。空き容量やブラウザ設定を確認してください。');}
+};
+$('exitDiscard').onclick=()=>{
+ // Revert the autosaved working copy too, so discarded edits do not reappear on the next launch.
+ const draft=layoutSnapshot(),baseline=savedLayout;
+ try{
+  applyLayout(JSON.parse(baseline));
+  if(!saveDevice())throw Error('draft write failed');
+  finishStudioExit();
+ }catch(e){
+  try{applyLayout(JSON.parse(draft));savedLayout=baseline;saveDevice();}catch(err){}
+  exitStatus('未保存の変更を破棄できませんでした。編集画面に戻ってください。');
+ }
+};
+$('resumeStudio').onclick=()=>{
+ exitingStudio=false;document.body.classList.remove('studioClosed');resize();
+};
+
 
 })();
 </script>
