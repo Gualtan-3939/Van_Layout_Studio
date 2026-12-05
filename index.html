@@ -163,7 +163,7 @@ const selectedIds=new Set();
 let inspectedId=null,lastTap=null;
 const mobileUI=matchMedia('(pointer: coarse)').matches;document.body.classList.toggle('mobileUI',mobileUI);
 let W=800,H=600, yaw=-0.72,pitch=0.72,scale=0.22,grid=true,selected=null,drag=null,centerX=1500,centerY=760;
-const BUILD=97, APP_VERSION='V'+Math.floor(BUILD/1000)+'.'+Math.floor(BUILD%1000/10)+'.'+BUILD%10;
+const BUILD=98, APP_VERSION='V'+Math.floor(BUILD/1000)+'.'+Math.floor(BUILD%1000/10)+'.'+BUILD%10;
 $('appVersion').textContent=APP_VERSION;window.APP_VERSION=APP_VERSION;
 {const host=location.hostname, repo=location.pathname.split('/').filter(Boolean)[0];const owner=host.endsWith('.github.io')?host.slice(0,-10):'';const a=$('repoLink');if(owner)a.href='https://github.com/'+owner+'/'+(repo&&repo!=='index.html'?encodeURIComponent(repo):owner+'.github.io');else{a.removeAttribute('href');a.textContent='GitHub リポジトリ（公開URLから特定不可）';}}
 const geometryDefaults={whLength:800,whWidth:210,whHeight:230,whRear:590,doorWidth:1085};
@@ -782,13 +782,36 @@ $('capturePreview').onclick=()=>{
  out.toBlob(blob=>{if(!blob){alert('画像を保存できませんでした。');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='van-layout-preview.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);},'image/png');
 };
 
+// Orthographic outlines use the actual silhouette, not the curved rendering mesh.
+function smoothDrawingShapes(p,project,viewAxis,k){
+ const dims=[p.w,p.d,p.h],c=[p.x,p.y,p.z+p.h/2];
+ const low=c.map((v,i)=>v-dims[i]/2),high=c.map((v,i)=>v+dims[i]/2);
+ const a=project(low),b=project(high),x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),w=Math.abs(a[0]-b[0]),h=Math.abs(a[1]-b[1]);
+ const near=high[viewAxis],far=low[viewAxis],style={fill:'#fff',stroke:'#222','stroke-width':.35};
+ const shape=(tag,attrs,z=near)=>({tag,attrs:{...style,...attrs},z});
+ if(partType(p)==='充電工具'){
+  const r=Math.min(30,...dims.map(v=>v/2))*k;
+  return [shape('rect',{x,y,width:w,height:h,rx:r,ry:r})];
+ }
+ const axis=['x','y','z'].indexOf(p.cylinderAxis||'z');
+ if(axis!==viewAxis)return [shape('rect',{x,y,width:w,height:h})];
+ const [cx,cy]=project(c),rx=w/2,ry=h/2;
+ if(!isPail(p)||(p.cupSign||1)<0)return [shape('ellipse',{cx,cy,rx,ry})];
+ const t=Math.min(10,dims[axis]/2,dims[(axis+1)%3]/2-.01,dims[(axis+2)%3]/2-.01);
+ const ix=rx-t*k,iy=ry-t*k;
+ if(ix<=0||iy<=0)return [shape('ellipse',{cx,cy,rx,ry})];
+ const ellipsePath=(u,v)=>`M ${cx-u} ${cy} A ${u} ${v} 0 1 0 ${cx+u} ${cy} A ${u} ${v} 0 1 0 ${cx-u} ${cy} Z`;
+ // Draw the interior bottom at its real depth and leave the opening clear.
+ return [shape('ellipse',{cx,cy,rx:ix,ry:iy,stroke:'none'},far+t),
+  shape('path',{d:ellipsePath(rx,ry)+' '+ellipsePath(ix,iy),'fill-rule':'evenodd'})];
+}
 function showDrawing(){
  const svg=$('drawingSheet'),NS='http://www.w3.org/2000/svg';svg.replaceChildren();
  const add=(tag,attrs,parent=svg)=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);parent.append(el);return el;};
  const txt=(x,y,value,size=13,anchor='middle')=>{const e=add('text',{x,y,'font-size':size,'text-anchor':anchor,fill:'#243342','font-family':'sans-serif'});e.textContent=value;};
  const line=(a,b,color='#526779',dash='')=>add('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':.8,'stroke-dasharray':dash});
- const old=[surfaces,surfaceId,surfaceNormal,surfaceAlpha,referenceFloor];let mesh;
- try{surfaces=[];surfaceId=0;surfaceNormal=0;surfaceAlpha=1;referenceFloor=false;surfaceAlpha=.35;for(const p of fixedObstacles())cube({...p,c:'#b6c1ca'});surfaceAlpha=1;for(const p of parts){surfaceId=p.id;cube(p);}mesh=surfaces;}finally{[surfaces,surfaceId,surfaceNormal,surfaceAlpha,referenceFloor]=old;}
+ const old=[surfaces,surfaceId,surfaceNormal,surfaceAlpha,referenceFloor];let mesh;const smoothParts=[];
+ try{surfaces=[];surfaceId=0;surfaceNormal=0;surfaceAlpha=1;referenceFloor=false;surfaceAlpha=.35;for(const p of fixedObstacles())cube({...p,c:'#b6c1ca'});surfaceAlpha=1;for(const p of parts){surfaceId=p.id;if(outlineDrawing&&(partType(p)==='充電工具'||(!isBasket(p)&&p.shape==='cylinder')))smoothParts.push(p);else cube(p);}mesh=surfaces;}finally{[surfaces,surfaceId,surfaceNormal,surfaceAlpha,referenceFloor]=old;}
  const sw=1188,sh=840, m=28, ox=85,oy=100;
  const k=Math.min(0.25, (sw-ox-100-95)/(room.x+room.y), (sh-oy-85-130)/(room.y+room.z)),L=room.x*k,D=room.y*k,H=room.z*k,sideY=oy+D+85,rearX=ox+L+95;
  svg.setAttribute('viewBox',`0 0 ${sw} ${sh}`);
@@ -797,16 +820,18 @@ function showDrawing(){
  for(let i=0;i<8;i++){const x=m+(sw-2*m)*(i+.5)/8;txt(x,24,8-i,12);txt(x,sh-16,8-i,12);if(i){const t=m+(sw-2*m)*i/8;line([t,12],[t,m],'#555');line([t,sh-m],[t,sh-12],'#555');}}
  for(let i=0;i<6;i++){const y=m+(sh-2*m)*(i+.5)/6;txt(20,y+4,'FEDCBA'[i],12);txt(sw-20,y+4,'FEDCBA'[i],12);if(i){const t=m+(sh-2*m)*i/6;line([12,t],[m,t],'#555');line([sw-m,t],[sw-12,t],'#555');}}
  const dim=(a,b,label,vertical=false)=>{line(a,b);for(const p of [a,b])line([p[0]-3,p[1]+3],[p[0]+3,p[1]-3]);if(vertical){const x=a[0]-8,y=(a[1]+b[1])/2;const e=add('text',{x,y,transform:`rotate(-90 ${x} ${y})`,'text-anchor':'middle','font-size':11,fill:'#243342'});e.textContent=label;}else txt((a[0]+b[0])/2,a[1]-5,label,11);};
- const view=(name,x,y,w,h,project,depth,dx,dy)=>{
+ const view=(name,x,y,w,h,project,depth,dx,dy,viewAxis)=>{
  txt(x+w/2,y-38,name,15);add('rect',{x,y,width:w,height:h,fill:outlineDrawing?'#fff':'#f8fafb',stroke:'#344456','stroke-width':1});
- const sorted=mesh.map(f=>({f,z:f.points.reduce((a,p)=>a+depth(p),0)/f.points.length})).sort((a,b)=>a.z-b.z);
- for(const {f} of sorted){const pts=f.points.map(project);let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a[0]*b[1]-a[1]*b[0];}if(Math.abs(area)<.001)continue;add('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:outlineDrawing?'#fff':f.color,stroke:outlineDrawing?'#222':f.color,'stroke-width':outlineDrawing?.35:.15,'fill-opacity':f.alpha,'stroke-opacity':f.alpha});}
+ const sorted=mesh.map(f=>({f,z:f.points.reduce((a,p)=>a+depth(p),0)/f.points.length}));
+ for(const p of smoothParts)sorted.push(...smoothDrawingShapes(p,project,viewAxis,k));
+ sorted.sort((a,b)=>a.z-b.z);
+ for(const item of sorted){if(item.tag){add(item.tag,item.attrs);continue;}const {f}=item;const pts=f.points.map(project);let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a[0]*b[1]-a[1]*b[0];}if(Math.abs(area)<.001)continue;add('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:outlineDrawing?'#fff':f.color,stroke:outlineDrawing?'#222':f.color,'stroke-width':outlineDrawing?.35:.15,'fill-opacity':f.alpha,'stroke-opacity':f.alpha});}
  add('rect',{x,y,width:w,height:h,fill:'none',stroke:'#344456','stroke-width':1,'stroke-dasharray':'4 2'});
  dim([x,y-15],[x+w,y-15],dx);dim([x-16,y],[x-16,y+h],dy,true);
  };
- view('上面図',ox,oy,L,D,p=>[ox+p[0]*k,oy+(room.y-p[1])*k],p=>p[2],room.x,room.y);
- view('左面図',ox,sideY,L,H,p=>[ox+p[0]*k,sideY+(room.z-p[2])*k],p=>p[1],room.x,room.z);
- view('背面図',rearX,sideY,D,H,p=>[rearX+(room.y-p[1])*k,sideY+(room.z-p[2])*k],p=>p[0],room.y,room.z);
+ view('上面図',ox,oy,L,D,p=>[ox+p[0]*k,oy+(room.y-p[1])*k],p=>p[2],room.x,room.y,2);
+ view('左面図',ox,sideY,L,H,p=>[ox+p[0]*k,sideY+(room.z-p[2])*k],p=>p[1],room.x,room.z,1);
+ view('背面図',rearX,sideY,D,H,p=>[rearX+(room.y-p[1])*k,sideY+(room.z-p[2])*k],p=>p[0],room.y,room.z,0);
  const table=(x,y,widths,rows,rh=20)=>{const w=widths.reduce((a,b)=>a+b,0);add('rect',{x,y,width:w,height:rows.length*rh,fill:'#fff',stroke:'#222','stroke-width':1});let xx=x;for(const cw of widths.slice(0,-1)){xx+=cw;line([xx,y],[xx,y+rows.length*rh],'#222');}rows.forEach((row,i)=>{if(i)line([x,y+i*rh],[x+w,y+i*rh],'#222');let cx=x;row.forEach((v,j)=>{const t=String(v);const e=add('text',{x:cx+widths[j]/2,y:y+i*rh+rh*.76,'font-size':Math.min(8,(widths[j]-8)/Math.max(1,[...t].length)),'text-anchor':'middle',fill:'#222','font-family':'sans-serif'});e.textContent=t;cx+=widths[j];});});};
  const tx=sw-m-460,ty=sh-m-72;
  const cell=(x,y,w,h,label,value='',size=12)=>{add('rect',{x,y,width:w,height:h,fill:'#fff',stroke:'#222','stroke-width':.8});if(label)txt(x+4,y+8,label,7,'start');if(value){const fs=Math.min(size,h<=24?10:12,(w-8)/Math.max(1,[...String(value)].length));txt(x+w/2,h<=24?y+h-3:y+h*.76,value,fs);}};
