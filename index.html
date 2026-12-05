@@ -47,7 +47,7 @@ canvas#view{width:100%;height:100%;display:block;cursor:grab}canvas#view:active{
 #whitePreview[hidden],#roadPreview[hidden],#capturePreview[hidden]{display:none}body.preview main{display:block;height:calc(100dvh - 58px);min-height:0}body.preview main>.panel{display:none}body.preview .canvasWrap{height:100%;width:100%}body.preview .help{display:none}body.preview .toolbar{flex-wrap:wrap;right:12px}body.preview .toolbar button{flex:none}
 body.preview.whitePreview .canvasWrap{background:#ffffff}
 body.preview.whitePreview .hud,body.preview.whitePreview .hoverName{background:#fffffff0;color:#243342;border-color:#aab6c0}
-#settingsDialog{background:#172431;color:#e3edf5;border:1px solid #526e82;border-radius:12px;padding:20px;max-width:85vw}#settingsDialog::backdrop{background:#0008}#settingsDialog select{margin:12px 0;width:100%}
+#settingsDialog,#drawingSettingsDialog{background:#172431;color:#e3edf5;border:1px solid #526e82;border-radius:12px;padding:20px;max-width:85vw}#settingsDialog::backdrop,#drawingSettingsDialog::backdrop{background:#0008}#drawingSettingsDialog select{margin:12px 0;width:100%}#settingsDialog button{margin:4px 0}#drawingSettingsDialog{width:min(360px,85vw)}
 
 .mobileNav{display:none}
 .mobilePanelShield{display:none}
@@ -68,11 +68,19 @@ body.mobileUI:not(.preview) .mobileRotate{display:flex;position:absolute;right:8
 #catalogDialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;width:min(440px,92vw);max-height:88dvh;overflow:auto;padding:14px}#catalogDialog::backdrop{background:#0008}.catalogList{display:grid;gap:4px;max-height:250px;overflow:auto}.catalogList button{text-align:left;white-space:normal;overflow-wrap:anywhere}.catalogList button.active{border-color:var(--accent);background:#193d50}.catalogHeading{font-size:12px;font-weight:700;color:var(--accent);padding:8px 3px 2px;border-bottom:1px solid var(--line)}.catalogList small{display:block;color:var(--muted)}#catalogDialog .row{margin-top:7px}#catalogDialog button{min-height:40px}
 #outputToolbar[hidden]{display:none}body.preview .canvasWrap .toolbar:not(.outputToolbar){right:auto;max-width:calc(100% - 240px)}body.preview .canvasWrap .outputToolbar{left:auto;right:12px;bottom:12px;justify-content:flex-end;max-width:100%} @media(max-width:800px){body.preview .canvasWrap .toolbar:not(.outputToolbar){bottom:58px;right:6px;max-width:none}body.preview .canvasWrap .outputToolbar{right:6px;bottom:12px}#drawingOverlay{padding-bottom:145px}}
 #printSheet{display:none}@page{size:A4 landscape;margin:0}@media print{body.printing{background:white!important;margin:0!important;padding:0!important;display:block!important;overflow:visible!important;height:auto!important}body.printing>*:not(#printSheet){display:none!important}body.printing #printSheet{display:flex!important;align-items:center;justify-content:center;width:297mm;height:210mm;overflow:hidden;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printSheet svg,#printSheet img{display:block;width:100%;height:100%;object-fit:contain}}
-@media(min-width:901px){body:not(.mobileUI) #toolCase{resize:vertical;min-height:90px;max-height:70vh;height:250px;overflow:auto;}}
+
 </style>
 <style>
 #drawingPreview[hidden],#drawingOverlay[hidden]{display:none}#drawingOverlay{position:absolute;inset:0;z-index:10;background:white;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px 8px 80px;box-sizing:border-box}#drawingSheet{display:block;width:100%;height:100%}.canvasWrap .toolbar{z-index:11}.toolbar button:disabled{opacity:.38;cursor:not-allowed}body.drawingMode .hud,body.drawingMode .hoverName{visibility:hidden} @media(max-width:620px){#drawingOverlay{padding-bottom:125px}}
-@media(min-width:901px){body:not(.mobileUI) #toolCase{resize:vertical;min-height:90px;max-height:70vh;height:250px;overflow:auto;}}
+
+#catalogDivider{display:none}
+@media(min-width:901px){body:not(.mobileUI) #toolCase{resize:none;min-height:90px;max-height:none;height:var(--catalog-height,250px);overflow:auto}
+body:not(.mobileUI) #addPartsSection{border-bottom:0;margin-bottom:0;padding-bottom:0}
+body:not(.mobileUI) #catalogDivider{display:block;height:18px;margin:4px 0 8px;cursor:ns-resize;touch-action:none;position:relative;outline-offset:2px}
+#catalogDivider::before{content:'';position:absolute;left:0;right:0;top:8px;border-top:1px solid var(--line)}
+#catalogDivider::after{content:'';position:absolute;left:calc(50% - 14px);width:28px;top:6px;border-top:4px solid var(--muted);border-radius:4px}
+#catalogDivider:hover::before,#catalogDivider:focus-visible::before{border-color:var(--accent)}
+#catalogDivider:hover::after,#catalogDivider:focus-visible::after{border-color:var(--accent)}}
 </style><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#10151d"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"></head>
 <body>
 <header><div class="logo">VAN <span>LAYOUT</span> STUDIO（ベータ版）</div><div class="sub">オフライン荷室3Dレイアウト設計ツール</div><button id="settingsToggle" type="button">☰ メニュー</button></header>
@@ -88,13 +96,14 @@ body.mobileUI:not(.preview) .mobileRotate{display:flex;position:absolute;right:8
   <button id="applyVehicle" class="primary" style="margin-top:9px">車両・荷室寸法を適用</button>
   <p class="notice">※初期値はレイアウト検討用の概算です。年式・グレード・内張り等で異なるため、実車を必ず採寸してください。</p>
  </div>
- <div class="section">
+ <div class="section" id="addPartsSection">
   <h3>パーツを追加</h3>
   <div id="toolCase" class="catalogList" role="group" aria-label="登録パーツ"></div>
   <button id="addToolCase" class="primary" style="margin-top:6px">選択したパーツを追加</button>
   <p class="notice">※登録寸法は指定値（幅×奥行×高さ mm）です。</p>
   <div class="row" style="margin-top:6px"><button id="duplicate">複製</button><button id="delete" class="danger">削除</button></div>
  </div>
+ <div id="catalogDivider" role="separator" aria-label="パーツ追加欄の高さ" aria-orientation="horizontal" tabindex="0" title="上下にドラッグして一覧の高さを変更"></div>
  <div class="section">
   <h3>配置パーツ</h3><div id="objectList"></div>
  </div>
@@ -134,7 +143,7 @@ body.mobileUI:not(.preview) .mobileRotate{display:flex;position:absolute;right:8
   <div class="stat"><span>パーツ数</span><b id="count">0</b></div>
   <div class="stat"><span>荷室内に収まらない</span><b id="outside">0</b></div>
   <div class="stat"><span>パーツ同士の干渉</span><b id="collisions">0</b></div>
-  <p class="notice">干渉判定は回転を含まない簡易AABB判定です。壁・ホイールハウス・内装形状、固定強度、安全性は判定しません。</p>
+  <p class="notice">干渉判定はパーツの形状を用いた簡易判定です。内装の細部、固定強度、安全性は判定しません。</p>
  </div>
  <div>
   <h3>操作メモ</h3>
@@ -143,7 +152,8 @@ body.mobileUI:not(.preview) .mobileRotate{display:flex;position:absolute;right:8
 </aside>
 <nav class="mobileNav"><button id="mobileAdd">追加</button><button id="mobileEdit">寸法・位置</button></nav></main>
 <div id="partMenu" hidden><button id="menuResize" type="button">サイズの変更</button><button id="menuDuplicate" type="button">複製</button><button id="menuDelete" type="button" class="danger">消去</button></div>
-<dialog id="clearDialog"><h3>警告：全てクリア</h3><p>現在配置している全てのパーツを消去し、荷室寸法を初期値に戻します。</p><p>未保存の変更は失われます。保存済みレイアウト・登録パーツ・設定は削除されません。</p><p>本当に全てクリアしますか？</p><div class="row"><button id="clearCancel" type="button" autofocus>キャンセル</button><button id="clearConfirm" type="button" class="danger">全てクリア</button></div></dialog><dialog id="settingsDialog"><h3>描画設定</h3><label for="aaQuality">アンチエイリアス</label><select id="aaQuality"><option value="1">無し</option><option value="1.5">低</option><option value="2">中</option><option value="3">高</option><option value="4">最高</option></select><p>WebGL GPU描画（非対応環境では従来方式）。高画質ほど描画負荷が増加します。</p><button id="mobileCatalog">パーツの登録</button><button id="manualUpdate">アップデートを確認</button><button id="settingsClose" type="button">閉じる</button></dialog>
+<dialog id="clearDialog"><h3>警告：全てクリア</h3><p>現在配置している全てのパーツを消去し、荷室寸法を初期値に戻します。</p><p>未保存の変更は失われます。保存済みレイアウト・登録パーツ・設定は削除されません。</p><p>本当に全てクリアしますか？</p><div class="row"><button id="clearCancel" type="button" autofocus>キャンセル</button><button id="clearConfirm" type="button" class="danger">全てクリア</button></div></dialog><dialog id="settingsDialog"><h3>設定</h3><button id="drawingSettingsOpen" type="button">描画設定</button><button id="mobileCatalog">パーツの登録</button><button id="manualUpdate">アップデートを確認</button><button id="settingsClose" type="button">閉じる</button></dialog>
+<dialog id="drawingSettingsDialog"><h3>描画設定</h3><label for="aaQuality">アンチエイリアス</label><select id="aaQuality"><option value="1">無し</option><option value="1.5">低</option><option value="2">中</option><option value="3">高</option><option value="4">最高</option></select><p>WebGL GPU描画（非対応環境では従来方式）。高画質ほど描画負荷が増加します。</p><button id="drawingSettingsBack" type="button">設定に戻る</button></dialog>
 <dialog id="mobileMainMenu"><h3>メニュー</h3><button id="mobileFile">ファイル</button><button id="mobileRoom">荷室設定</button><button id="mobileSettings">設定</button><button id="mobileMenuClose">閉じる</button><div style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted)"><span id="appVersion"></span> · <a id="repoLink" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">GitHub リポジトリ</a></div></dialog>
 <dialog id="mobileMenuDialog"><div id="mobileMenuContent"></div><button id="mobileContentClose">閉じる</button></dialog>
 <dialog id="layoutDialog"><h3 id="layoutDialogTitle">レイアウト</h3><p class="notice">Van Layout Studio / Layouts</p><div id="layoutFiles" class="catalogList" style="max-height:45vh;overflow:auto"></div><div id="layoutNameArea"><label for="layoutName">ファイル名</label><input id="layoutName" maxlength="100" placeholder="レイアウト名"></div><p id="layoutMessage" class="notice" role="status"></p><div class="row"><button id="layoutConfirm" class="primary">保存</button><button id="layoutRemove" class="danger">削除</button><button id="layoutCancel">閉じる</button></div></dialog><dialog id="catalogDialog"><h3>パーツの登録</h3><div id="catalogManage" class="catalogList"></div><label>名称</label><input id="catName" maxlength="120"><div class="row"><div><label>幅 X (mm)</label><input id="catW" type="number" min="1"></div><div><label>奥行 Y (mm)</label><input id="catD" type="number" min="1"></div><div><label>高さ Z (mm)</label><input id="catH" type="number" min="1"></div></div><label>パーツの種類</label><select id="catType"><option>充電工具</option><option>ケース</option><option>収納</option><option>その他</option></select><label>色</label><input id="catColor" type="color" value="#62a7b9"><div class="row"><button id="catNew">新規登録</button><button id="catUpdate">変更保存</button></div><div class="row"><button id="catUp">↑ 上へ</button><button id="catDown">↓ 下へ</button><button id="catDelete" class="danger">消去</button></div><p class="notice">登録内容は端末内に保存されます。配置済みパーツには影響しません。</p><button id="catClose">閉じる</button></dialog><script>
@@ -153,7 +163,7 @@ const selectedIds=new Set();
 let inspectedId=null,lastTap=null;
 const mobileUI=matchMedia('(pointer: coarse)').matches;document.body.classList.toggle('mobileUI',mobileUI);
 let W=800,H=600, yaw=-0.72,pitch=0.72,scale=0.22,grid=true,selected=null,drag=null,centerX=1500,centerY=760;
-const BUILD=94, APP_VERSION='V'+Math.floor(BUILD/1000)+'.'+Math.floor(BUILD%1000/10)+'.'+BUILD%10;
+const BUILD=95, APP_VERSION='V'+Math.floor(BUILD/1000)+'.'+Math.floor(BUILD%1000/10)+'.'+BUILD%10;
 $('appVersion').textContent=APP_VERSION;window.APP_VERSION=APP_VERSION;
 {const host=location.hostname, repo=location.pathname.split('/').filter(Boolean)[0];const owner=host.endsWith('.github.io')?host.slice(0,-10):'';const a=$('repoLink');if(owner)a.href='https://github.com/'+owner+'/'+(repo&&repo!=='index.html'?encodeURIComponent(repo):owner+'.github.io');else{a.removeAttribute('href');a.textContent='GitHub リポジトリ（公開URLから特定不可）';}}
 const geometryDefaults={whLength:800,whWidth:210,whHeight:230,whRear:590,doorWidth:1085};
@@ -218,6 +228,7 @@ try{if(!localStorage.getItem('van-layout-catalog-v73-migrated')){for(const [key,
 const v77Types={goodman:'充電工具',bosch_laser:'充電工具',ikura_angle:'充電工具',densan_screws:'ケース',paint_basket:'ケース',iris_okamochi:'ケース'};
 try{if(!localStorage.getItem('van-layout-catalog-v77-migrated')){for(const [key,type] of Object.entries(v77Types))if(Object.hasOwn(toolCases,key))toolCases[key].type=type;localStorage.setItem(catalogKey,JSON.stringify(Object.entries(toolCases)));localStorage.setItem('van-layout-catalog-v77-migrated','1');}}catch(e){}
 try{if(!localStorage.getItem('van-layout-catalog-v94-migrated')){const changes={"angle40": {"name": "アングル", "w": 500}, "pail": {"name": "ペール缶20L", "c": "#92989e"}, "iris_okamochi": {"name": "IRIS ハードケース500", "c": "#45494e"}, "paint_basket": {"name": "リングスター スーパーバスケットSB-560"}, "densan_screws": {"name": "DENSAN パーツボックスND-405"}, "makita_jigsaw": {"name": "Makita レシプロソー"}, "cement_shelf": {"name": "大阪製罐 ミゼットキャビネットM8", "w": 420, "d": 410, "h": 540}};for(const [id,v] of Object.entries(changes))if(toolCases[id])Object.assign(toolCases[id],v);delete toolCases.cement_bigbox;toolCases.lumber24??={name:'2×4材',w:910,d:90,h:40,c:'#c9a474',type:'その他'};for(const k of Object.values(toolCases))if(k.type==='充電工具'&&!k.name.endsWith(' ケース'))k.name+=' ケース';localStorage.setItem(catalogKey,JSON.stringify(Object.entries(toolCases)));localStorage.setItem('van-layout-catalog-v94-migrated','1');}}catch(e){}
+if(toolCases.paint_basket)toolCases.paint_basket.shape='basket';
 let catalogPick=Object.keys(toolCases)[0]||null,managePick=null;
 function partType(p){return types.includes(p.type)?p.type:defaultTypes.find(k=>p.name.replace(/(?: \(コピー\))+$/,'')===k.name)?.type||'その他';}
 function catalogButtons(id,selected,onPick){const el=$(id);el.replaceChildren();for(const type of types){const entries=Object.entries(toolCases).filter(([,k])=>k.type===type);if(!entries.length)continue;const heading=document.createElement('div');heading.className='catalogHeading';heading.textContent=type;el.append(heading);for(const [key,k] of entries){const b=document.createElement('button'),name=document.createElement('span'),dim=document.createElement('small');b.type='button';b.classList.toggle('active',key===selected);name.textContent=k.name;dim.textContent=(k.shape==='cylinder'&&k.w===k.d?`φ${k.w}×${k.h}`:`${k.w}×${k.d}×${k.h}`)+' mm ｜ '+k.type;b.append(name,dim);b.onclick=()=>onPick(key);el.append(b);}}}
@@ -308,7 +319,8 @@ function rasterScene(){
  }
  const tmp=document.createElement('canvas');tmp.width=rw;tmp.height=rh;tmp.getContext('2d').putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(tmp,0,0,W,H);
 }
-function isPail(p){return p.shape==='cylinder' && p.name.replace(/(?: \(コピー\))+$/,'').match(/^(ペイル缶|ペール缶20L)$/);}
+function isBasket(p){return p.shape==='basket'||/^(リングスター スーパーバスケットSB-560|ペンキカゴ)(?: \(コピー\))*$/.test(p.name||'');}
+function isPail(p){return p.shape==='cylinder' && (p.cup===true||(p.name||'').replace(/(?: \(コピー\))+$/,'').match(/^(ペイル缶|ペール缶20L)$/));}
 function partCylinder(p){
  const dims=[p.w,p.d,p.h],center=[p.x,p.y,p.z+p.h/2],a=['x','y','z'].indexOf(p.cylinderAxis||'z'),u=(a+1)%3,v=(a+2)%3,n=48;
  const cup=isPail(p),sign=cup?(p.cupSign||1):1,t=Math.min(10,dims[a]/2,dims[u]/2-.01,dims[v]/2-.01);
@@ -332,6 +344,21 @@ function roundedTool(p){
  const mesh=roundedMesh(p.w,p.d,p.h,n),z=p.z+p.h/2;
  for(const f of mesh){surfaceNormal=f.normal;face(f.points.map(q=>[q[0]+p.x,q[1]+p.y,q[2]+z]),shade(p.c,f.f));}surfaceNormal=0;
 }
+function basketPart(p){
+ const axes=p.angleAxes||[1,2,3],dims=axes.map(a=>[p.w,p.d,p.h][Math.abs(a)-1]),[w,d,h]=dims,t=Math.min(10,w/2-.01,d/2-.01,h);
+ const center=[p.x,p.y,p.z+p.h/2],point=q=>{const v=center.slice();q.forEach((x,i)=>v[Math.abs(axes[i])-1]+=(x-dims[i]/2)*Math.sign(axes[i]));return v;};
+ const emit=(q,n)=>{surfaceNormal=axes[Math.abs(n)-1]*Math.sign(n);face(q.map(point),shade(p.c,n===3?1.12:n===-3?.65:Math.abs(n)===1?.72:.86));};
+ emit([[0,0,0],[w,0,0],[w,d,0],[0,d,0]],-3);
+ for(const x of [0,w])emit([[x,0,0],[x,d,0],[x,d,h],[x,0,h]],x===0?-1:1);
+ for(const y of [0,d])emit([[0,y,0],[w,y,0],[w,y,h],[0,y,h]],y===0?-2:2);
+ if(h>t){
+  emit([[t,t,t],[w-t,t,t],[w-t,d-t,t],[t,d-t,t]],3);
+  for(const x of [t,w-t])emit([[x,t,t],[x,d-t,t],[x,d-t,h],[x,t,h]],x===t?1:-1);
+  for(const y of [t,d-t])emit([[t,y,t],[w-t,y,t],[w-t,y,h],[t,y,h]],y===t?2:-2);
+  for(const [x0,x1,y0,y1] of [[0,t,0,d],[w-t,w,0,d],[t,w-t,0,t],[t,w-t,d-t,d]])emit([[x0,y0,h],[x1,y0,h],[x1,y1,h],[x0,y1,h]],3);
+ }else emit([[0,0,h],[w,0,h],[w,d,h],[0,d,h]],3);
+ surfaceNormal=0;
+}
 function anglePart(p){
  const axes=p.angleAxes||[1,2,3],dims=[p.w,p.d,p.h],center=[p.x,p.y,p.z+p.h/2],lengths=axes.map(a=>dims[Math.abs(a)-1]),[l,d,h]=lengths,t=Math.min(10,d,h);
  const point=(x,y,z)=>{const q=center.slice();[x-l/2,y-d/2,z-h/2].forEach((v,i)=>q[Math.abs(axes[i])-1]+=v*Math.sign(axes[i]));return q;};
@@ -341,7 +368,7 @@ function anglePart(p){
  for(const x of [0,l]){const n=x===0?-1:1;emit([[x,0,0],[x,d,0],[x,d,t],[x,0,t]],n);if(h>t)emit([[x,0,t],[x,t,t],[x,t,h],[x,0,h]],n);}surfaceNormal=0;
 }
 function rotateAngleAxes(axes,axis){const maps={x:[1,3,-2],y:[-3,2,1],z:[2,-1,3]};return axes.map(a=>maps[axis][Math.abs(a)-1]*Math.sign(a));}
-function cube(p){if(p.id!=null&&partType(p)==='充電工具'){roundedTool(p);return;}if(p.shape==='angle'){anglePart(p);return;}if(p.shape==='cylinder'){partCylinder(p);return;}let {x,y,z,w,d,h,c}=p;let x0=x-w/2,x1=x+w/2,y0=y-d/2,y1=y+d/2,z0=z,z1=z+h;
+function cube(p){if(p.id!=null&&partType(p)==='充電工具'){roundedTool(p);return;}if(isBasket(p)){basketPart(p);return;}if(p.shape==='angle'){anglePart(p);return;}if(p.shape==='cylinder'){partCylinder(p);return;}let {x,y,z,w,d,h,c}=p;let x0=x-w/2,x1=x+w/2,y0=y-d/2,y1=y+d/2,z0=z,z1=z+h;
 let A=[x0,y0,z0],B=[x1,y0,z0],C=[x1,y1,z0],D=[x0,y1,z0],E=[x0,y0,z1],F=[x1,y0,z1],G=[x1,y1,z1],I=[x0,y1,z1];
 // 全6面を描画し、奥行きバッファで可視面を決定する。
 const faces=[
@@ -450,7 +477,11 @@ function draw(){if(framePending){cancelAnimationFrame(framePending);framePending
  surfaces=[];surfaceId=0;referenceFloor=true;
  
  cargoFloor();
- if(grid){const col=lightPreview()?'#aab8c4':'#2b3b4b';const xs=[0,Math.min(490,room.x),Math.max(Math.min(490,room.x),Math.min(room.doorWidth-85,room.x)),room.x],ys=[0,150,room.y-150,room.y];for(let i=0;i<3;i++)for(let j=0;j<3;j++){const a=xs[i],b=xs[i+1],c=ys[j],d=ys[j+1];if(b<=a||d<=c)continue;const z=(i===1&&j!==1?-230:0)+.1;for(let x=Math.ceil(a/250)*250;x<b;x+=250)face([[x,c,z],[Math.min(x+3,b),c,z],[Math.min(x+3,b),d,z],[x,d,z]],col);for(let y=Math.ceil(c/250)*250;y<d;y+=250)face([[a,y,z],[b,y,z],[b,Math.min(y+3,d),z],[a,Math.min(y+3,d),z]],col);}}
+ if(grid&&ceilingMode&&!previewMode){
+  const z=room.z,col='#39a7bf';
+  for(let x=250;x<room.x;x+=250)face([[x,0,z],[Math.min(x+3,room.x),0,z],[Math.min(x+3,room.x),room.y,z],[x,room.y,z]],col);
+  for(let y=250;y<room.y;y+=250)face([[0,y,z],[room.x,y,z],[room.x,Math.min(y+3,room.y),z],[0,Math.min(y+3,room.y),z]],col);
+ }else if(grid){const col=lightPreview()?'#aab8c4':'#2b3b4b';const xs=[0,Math.min(490,room.x),Math.max(Math.min(490,room.x),Math.min(room.doorWidth-85,room.x)),room.x],ys=[0,150,room.y-150,room.y];for(let i=0;i<3;i++)for(let j=0;j<3;j++){const a=xs[i],b=xs[i+1],c=ys[j],d=ys[j+1];if(b<=a||d<=c)continue;const z=(i===1&&j!==1?-230:0)+.1;for(let x=Math.ceil(a/250)*250;x<b;x+=250)face([[x,c,z],[Math.min(x+3,b),c,z],[Math.min(x+3,b),d,z],[x,d,z]],col);for(let y=Math.ceil(c/250)*250;y<d;y+=250)face([[a,y,z],[b,y,z],[b,Math.min(y+3,d),z],[a,Math.min(y+3,d),z]],col);}}
 
  referenceFloor=false;drawCab();fixedObstacles().forEach(p=>cube({...p,c:floorColor()}));drawTires();
  for(const p of parts){surfaceId=p.id;cube(p);}surfaceId=0;
@@ -508,10 +539,90 @@ function selectPart(id,extend=false){
  if(id!==null){if(extend&&selectedIds.has(id))selectedIds.delete(id);else selectedIds.add(id);}
  selected=selectedIds.has(id)?id:([...selectedIds].pop()??null);
 }
-function intersects(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)/2-1e-6&&Math.abs(a.y-b.y)<(a.d+b.d)/2-1e-6&&a.z<b.z+b.h-1e-6&&a.z+a.h>b.z+1e-6;}
+// Broad phase: keep simple boxes fast. Detailed collision uses convex pieces of the actual material.
+const COLL_EPS=1e-6, collisionCache=new Map(), unitAxes=[[1,0,0],[0,1,0],[0,0,1]];
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function addAxis(list,a){const len=Math.hypot(...a);if(len<1e-9)return;const n=a.map(x=>x/len);if(!list.some(q=>Math.abs(dot3(q,n))>1-1e-10))list.push(n);}
+function collisionKind(p){return p.id!=null&&partType(p)==='充電工具'?'rounded':isBasket(p)?'basket':p.shape==='angle'?'angle':p.shape==='cylinder'?(isPail(p)?'cup':'cylinder'):'box';}
+function collisionPieces(p){
+ const kind=collisionKind(p),axes=p.angleAxes||[1,2,3],dims=[p.w,p.d,p.h],key=[kind,...dims,...axes,p.cylinderAxis,p.cupSign].join('|');
+ if(collisionCache.has(key))return collisionCache.get(key);
+ const pieces=[];
+ function poly(vertices,normals,edges){
+  const min=[0,1,2].map(i=>Math.min(...vertices.map(v=>v[i]))),max=[0,1,2].map(i=>Math.max(...vertices.map(v=>v[i])));
+  if(min.some((v,i)=>max[i]-v<COLL_EPS))return;
+  pieces.push({vertices,normals,edges,min,max});
+ }
+ function box(lo,hi,basis=[1,2,3],sizes=dims){
+  const vs=[];for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [lo[2],hi[2]]){const v=[0,0,0];[x,y,z].forEach((q,i)=>v[Math.abs(basis[i])-1]=(q-sizes[i]/2)*Math.sign(basis[i]));vs.push(v);}
+  poly(vs,unitAxes,unitAxes);
+ }
+ if(kind==='basket'||kind==='angle'){
+  const sizes=axes.map(a=>dims[Math.abs(a)-1]),[w,d,h]=sizes,t=kind==='angle'?Math.min(10,d,h):Math.min(10,w/2-.01,d/2-.01,h);
+  const b=(lo,hi)=>box(lo,hi,axes,sizes);
+  b([0,0,0],[w,d,t]);
+  if(h>t){if(kind==='angle')b([0,0,t],[w,t,h]);else{
+   b([0,0,t],[t,d,h]);b([w-t,0,t],[w,d,h]);b([t,0,t],[w-t,t,h]);b([t,d-t,t],[w-t,d,h]);
+  }}
+ }else if(kind==='cup'||kind==='cylinder'){
+  const a=Math.max(0,['x','y','z'].indexOf(p.cylinderAxis||'z')),u=(a+1)%3,v=(a+2)%3,n=48,sign=kind==='cup'?(p.cupSign||1):1;
+  const t=Math.min(10,dims[a]/2,dims[u]/2-.01,dims[v]/2-.01);
+  const ring=inset=>Array.from({length:n},(_,i)=>[Math.cos(i*2*Math.PI/n)*(dims[u]/2-inset),Math.sin(i*2*Math.PI/n)*(dims[v]/2-inset)]);
+  const outer=ring(0),inner=ring(t),half=dims[a]/2;
+  function prism(profile,lo,hi){
+   const vs=[],normals=[unitAxes[a]],edges=[unitAxes[a]];
+   for(const z of [lo,hi])for(const pt of profile){const q=[0,0,0];q[a]=z*sign;q[u]=pt[0];q[v]=pt[1];vs.push(q);}
+   for(let i=0;i<profile.length;i++){const p=profile[i],q=profile[(i+1)%profile.length],e=[0,0,0],normal=[0,0,0];e[u]=q[0]-p[0];e[v]=q[1]-p[1];normal[u]=-e[v];normal[v]=e[u];addAxis(edges,e);addAxis(normals,normal);}
+   poly(vs,normals,edges);
+  }
+  if(kind==='cup'){prism(outer,-half,-half+t);for(let i=0;i<n;i++){const j=(i+1)%n;prism([outer[i],outer[j],inner[j],inner[i]],-half+t,half);}}
+  else prism(outer,-half,half);
+ }else box([0,0,0],dims);
+ if(collisionCache.size>=160)collisionCache.delete(collisionCache.keys().next().value);
+ collisionCache.set(key,pieces);return pieces;
+}
+function broadOverlap(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)/2-COLL_EPS&&Math.abs(a.y-b.y)<(a.d+b.d)/2-COLL_EPS&&a.z<b.z+b.h-COLL_EPS&&a.z+a.h>b.z+COLL_EPS;}
+function pieceLift(a,b,delta){
+ for(let i=0;i<3;i++)if(a.max[i]+delta[i]<=b.min[i]+COLL_EPS||a.min[i]+delta[i]>=b.max[i]-COLL_EPS)return 0;
+ if(a.normals===unitAxes&&b.normals===unitAxes)return b.max[2]-a.min[2]-delta[2];
+ const axes=[];for(const n of [...a.normals,...b.normals])addAxis(axes,n);
+ for(const u of a.edges)for(const v of b.edges)addAxis(axes,cross3(u,v));
+ let lift=Infinity;
+ for(const n of axes){let amin=Infinity,amax=-Infinity,bmin=Infinity,bmax=-Infinity;const d=dot3(delta,n);
+  for(const v of a.vertices){const z=dot3(v,n)+d;amin=Math.min(amin,z);amax=Math.max(amax,z);}
+  for(const v of b.vertices){const z=dot3(v,n);bmin=Math.min(bmin,z);bmax=Math.max(bmax,z);}
+  if(amax<=bmin+COLL_EPS||amin>=bmax-COLL_EPS)return 0;
+  if(n[2]>1e-9)lift=Math.min(lift,(bmax-amin)/n[2]);else if(n[2]<-1e-9)lift=Math.min(lift,(amax-bmin)/-n[2]);
+ }
+ return lift;
+}
+// Rounded boxes vs boxes/rounded boxes use the distance between their inset cores.
+function roundedLift(a,b,ka,kb){
+ const ra=ka==='rounded'?Math.min(30,a.w/2,a.d/2,a.h/2):0,rb=kb==='rounded'?Math.min(30,b.w/2,b.d/2,b.h/2):0,r=ra+rb;
+ if(!r)return b.z+b.h-a.z;
+ const dx=Math.max(0,Math.abs(a.x-b.x)-(a.w+b.w)/2+r),dy=Math.max(0,Math.abs(a.y-b.y)-(a.d+b.d)/2+r),dz=Math.max(0,Math.abs(a.z+a.h/2-b.z-b.h/2)-(a.h+b.h)/2+r);
+ if(dx*dx+dy*dy+dz*dz>=(r-COLL_EPS)**2)return 0;
+ return b.z+b.h-a.z-r+Math.sqrt(Math.max(0,r*r-dx*dx-dy*dy));
+}
+function collisionLift(a,b){
+ if(!broadOverlap(a,b))return 0;
+ const ka=collisionKind(a),kb=collisionKind(b);
+ if(ka==='box'&&kb==='box')return b.z+b.h-a.z;
+ if(['box','rounded'].includes(ka)&&['box','rounded'].includes(kb))return roundedLift(a,b,ka,kb);
+ const delta=[a.x-b.x,a.y-b.y,a.z+a.h/2-b.z-b.h/2];let lift=0;
+ for(const pa of collisionPieces(a))for(const pb of collisionPieces(b))lift=Math.max(lift,pieceLift(pa,pb,delta));
+ return lift;
+}
+function intersects(a,b){return collisionLift(a,b)>COLL_EPS;}
+function restingHeight(p,obstacles,z){
+ for(let i=0;i<128;i++){let step=0;for(const q of obstacles)step=Math.max(step,collisionLift({...p,z},q));if(step<=COLL_EPS)return z;z+=step;if(z+p.h>room.z)return z;}
+ return Infinity;
+}
+
 function findFreePosition(p){
  const obs=[...parts,...fixedObstacles()], xs=[p.w/2,room.x-p.w/2,p.x],ys=[p.d/2,room.y-p.d/2,p.y],zs=[p.ceiling?room.z-p.h:0];
- for(const q of obs){xs.push(q.x-(q.w+p.w)/2,q.x+(q.w+p.w)/2);ys.push(q.y-(q.d+p.d)/2,q.y+(q.d+p.d)/2);if(!p.ceiling)zs.push(q.z+q.h);}
+ for(const q of obs){xs.push(q.x,q.x-(q.w+p.w)/2,q.x+(q.w+p.w)/2);ys.push(q.y,q.y-(q.d+p.d)/2,q.y+(q.d+p.d)/2);if(!p.ceiling){zs.push(q.z+q.h);for(const c of collisionPieces(q))zs.push(q.z+q.h/2+c.max[2]);}}
  const valid=(a,min,max)=>[...new Set(a)].filter(v=>v>=min&&v<=max);
  const xx=valid(xs,p.w/2,room.x-p.w/2),yy=valid(ys,p.d/2,room.y-p.d/2);
  for(const z of valid(zs,0,room.z-p.h).sort((a,b)=>a-b)){let best=null,dist=Infinity;for(const x of xx)for(const y of yy){const d=(x-p.x)**2+(y-p.y)**2;if(d>=dist)continue;const q={...p,x,y,z};if(!obs.some(a=>intersects(q,a))){best=q;dist=d;}}if(best){Object.assign(p,best);return true;}}
@@ -520,7 +631,7 @@ function findFreePosition(p){
 function add(kind){let k=kinds[kind],p={id:nextId++,name:k.name,w:k.x,d:k.y,h:k.z,x:room.x/2,y:room.y/2,z:0,ceiling:ceilingMode,c:k.c,rot:0};if(!acceptPart(p))return;if(!findFreePosition(p)){alert("干渉せずに配置できる空きスペースがありません。");return;}parts.push(p);selectPart(p.id);renderList();editSelected();draw()}
 function renderList(){$('objectList').innerHTML='';parts.forEach(p=>{let d=document.createElement('div');d.className='obj'+(selectedIds.has(p.id)?' active':'');d.innerHTML=`<i class="swatch" style="background:${p.c}"></i><span></span><small></small>`;d.children[1].textContent=p.name;d.children[2].textContent=`${p.w}×${p.d}`;d.onclick=e=>{if(resizeMode){if(p.id!==resizeMode.id){finishResize();}return;}selectPart(p.id,e.shiftKey);renderList();editSelected();draw()};d.oncontextmenu=e=>openPartMenu(e,p);$('objectList').append(d)})}
 function editSelected(){let p=parts.find(a=>a.id===selected);for(const axis of ["X","Y","Z"])$("quickRotate"+axis).disabled=!p||selectedIds.size!==1;$('noSelection').hidden=!!p&&selectedIds.size===1;$('editor').hidden=!p||selectedIds.size>1;$('noSelection').textContent=selectedIds.size>1?`${selectedIds.size} 個のパーツを選択中（個別編集は単一選択時のみ）`:'パーツを追加または選択してください。';if(!p||selectedIds.size>1)return;[['pname','name'],['ptype','type'],['px','w'],['py','d'],['pz','h'],['xx','x'],['yy','y'],['zz','z'],['color','c']].forEach(([id,key])=>$(id).value=key==='type'?partType(p):p[key])}
-function updateChecks(){let outside=0,coll=0;parts.forEach(p=>{if(p.x-p.w/2<0||p.x+p.w/2>room.x||p.y-p.d/2<0||p.y+p.d/2>room.y||p.z<floorZ(p)||p.z+p.h>room.z)outside++});for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){let a=parts[i],b=parts[j];if(Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<(a.d+b.d)/2&&a.z<b.z+b.h&&a.z+a.h>b.z)coll++}
+function updateChecks(){let outside=0,coll=0;parts.forEach(p=>{if(p.x-p.w/2<0||p.x+p.w/2>room.x||p.y-p.d/2<0||p.y+p.d/2>room.y||p.z<floorZ(p)||p.z+p.h>room.z)outside++});for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){let a=parts[i],b=parts[j];if(intersects(a,b))coll++}
 $('count').textContent=parts.length;$('outside').textContent=outside;$('collisions').textContent=coll;$('outside').style.color=outside?'#ff9e9e':'#8bd8aa';$('collisions').style.color=coll?'#ff9e9e':'#8bd8aa'}
 $('applyVehicle').onclick=()=>{if(changeRoom({x:+$('len').value,y:+$('wid').value,z:+$('hei').value,...Object.fromEntries(Object.keys(geometryDefaults).map(id=>[id,+$(id).value]))}))draw()};
 
@@ -529,14 +640,14 @@ function applyPreset(){let v=presets[$('vehicle').value][ $('body').value];['len
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>add(b.dataset.kind));
 $('addToolCase').onclick=()=>{
  const k=toolCases[catalogPick];if(!k)return;
- const p={id:nextId++,name:k.name,type:k.type,w:k.w,d:k.d,h:k.h,x:room.x/2,y:room.y/2,z:0,ceiling:ceilingMode,c:k.c,rot:0,...(k.shape?{shape:k.shape,cylinderAxis:k.cylinderAxis}:{})};
+ const p={id:nextId++,name:k.name,type:k.type,w:k.w,d:k.d,h:k.h,x:room.x/2,y:room.y/2,z:0,ceiling:ceilingMode,c:k.c,rot:0,...(k.shape?{shape:k.shape,cylinderAxis:k.cylinderAxis}:{})};if(isBasket(p))p.shape='basket';if(isPail(p))p.cup=true;
  if(!acceptPart(p))return;if(!findFreePosition(p)){alert("干渉せずに配置できる空きスペースがありません。");return;}parts.push(p);selectPart(p.id);renderList();editSelected();draw();
 };
-function rotatePart(axis){let p=parts.find(a=>a.id===selected);if(!p)return;const old={...p};if(axis==='x')[p.d,p.h]=[p.h,p.d];else if(axis==='y')[p.w,p.h]=[p.h,p.w];else [p.w,p.d]=[p.d,p.w];if(!acceptPart(p)){Object.assign(p,old);return;}if(p.shape==='cylinder'){const swaps=axis==='x'?['y','z']:axis==='y'?['x','z']:['x','y'];const i=swaps.indexOf(p.cylinderAxis);if(i>=0){if(isPail(p)){const flip=axis==='y'?i===0:i===1;p.cupSign=(p.cupSign||1)*(flip?-1:1);}p.cylinderAxis=swaps[1-i];}}if(p.shape==='angle')p.angleAxes=rotateAngleAxes(p.angleAxes||[1,2,3],axis);p.rotAxis=axis;p.rot=((p.rot||0)+90)%360;renderList();editSelected();draw()}
+function rotatePart(axis){let p=parts.find(a=>a.id===selected);if(!p)return;const old={...p};if(axis==='x')[p.d,p.h]=[p.h,p.d];else if(axis==='y')[p.w,p.h]=[p.h,p.w];else [p.w,p.d]=[p.d,p.w];if(p.shape==='cylinder'){const swaps=axis==='x'?['y','z']:axis==='y'?['x','z']:['x','y'];const i=swaps.indexOf(p.cylinderAxis);if(i>=0){if(isPail(p)){const flip=axis==='y'?i===0:i===1;p.cupSign=(p.cupSign||1)*(flip?-1:1);}p.cylinderAxis=swaps[1-i];}}if(p.shape==='angle'||isBasket(p)){if(isBasket(p))p.shape='basket';p.angleAxes=rotateAngleAxes(p.angleAxes||[1,2,3],axis);}if(!acceptPart(p)){for(const key of Object.keys(p))if(!Object.hasOwn(old,key))delete p[key];Object.assign(p,old);return;}p.rotAxis=axis;p.rot=((p.rot||0)+90)%360;renderList();editSelected();draw()}
 $('rotateX').onclick=()=>rotatePart('x');$('rotateY').onclick=()=>rotatePart('y');$('rotateZ').onclick=()=>rotatePart('z');
 for(const axis of ['X','Y','Z'])$('quickRotate'+axis).onclick=()=>{if(selectedIds.size!==1||previewMode)return;if(resizeMode)finishResize();closePartMenu();rotatePart(axis.toLowerCase());};
-$('update').onclick=()=>{let p=parts.find(a=>a.id===selected);if(!p)return;const old={...p};[['pname','name'],['ptype','type'],['px','w'],['py','d'],['pz','h'],['xx','x'],['yy','y'],['zz','z'],['color','c']].forEach(([id,key])=>p[key]=['name','c','type'].includes(key)?$(id).value:+$(id).value);if(!acceptPart(p))Object.assign(p,old);editSelected();renderList();draw()};
-$('ptype').onchange=()=>{const p=parts.find(a=>a.id===selected);if(!p||selectedIds.size!==1)return;p.type=$('ptype').value;renderList();draw();};
+$('update').onclick=()=>{let p=parts.find(a=>a.id===selected);if(!p)return;const old={...p};if(isBasket(p))p.shape='basket';if(isPail(p))p.cup=true;[['pname','name'],['ptype','type'],['px','w'],['py','d'],['pz','h'],['xx','x'],['yy','y'],['zz','z'],['color','c']].forEach(([id,key])=>p[key]=['name','c','type'].includes(key)?$(id).value:+$(id).value);if(!acceptPart(p))Object.assign(p,old);editSelected();renderList();draw()};
+$('ptype').onchange=()=>{const p=parts.find(a=>a.id===selected);if(!p||selectedIds.size!==1)return;const old=p.type;p.type=$('ptype').value;if(!acceptPart(p))p.type=old;editSelected();renderList();draw();};
 $('zeroZ').onclick=()=>{const p=parts.find(a=>a.id===selected);if(!p)return;const z=p.ceiling?room.z-p.h:floorZ(p);if([...parts.filter(q=>q.id!==p.id),...fixedObstacles()].some(q=>intersects({...p,z},q))){alert("床面に移動すると干渉します。");return;}p.z=z;$('zz').value=p.z;draw();};
 $('delete').onclick=()=>{parts=parts.filter(p=>p.id!==selected);selectPart(null);renderList();editSelected();draw()};
 $('duplicate').onclick=()=>{let p=parts.find(a=>a.id===selected);if(!p)return;let q={...p,id:nextId++,x:p.x+150,y:p.y+150,name:p.name+' (コピー)'};if(!acceptPart(q))return;if(!findFreePosition(q)){alert("複製できる空きスペースがありません。");return;}parts.push(q);selectPart(q.id);renderList();editSelected();draw()};
@@ -557,7 +668,7 @@ function floorPoint(mx,my){
  const b=(my-H*.56-panY+(ceilingMode?room.z*scale*cp:0))/(scale*Math.max(.12,sp));
  return [a*cy+b*sy,-a*sy+b*cy];
 }
-function resizeRestZ(p){if(p.ceiling)return room.z-p.h;const obstacles=[...parts.filter(q=>q.id!==p.id),...fixedObstacles()];let z=floorZ(p);for(let i=0;i<=obstacles.length;i++){const q={...p,z};const hits=obstacles.filter(a=>intersects(q,a));if(!hits.length)return z;z=Math.max(...hits.map(a=>a.z+a.h));}return z;}
+function resizeRestZ(p){if(p.ceiling)return room.z-p.h;const obstacles=[...parts.filter(q=>q.id!==p.id),...fixedObstacles()];return restingHeight(p,obstacles,floorZ(p));}
 function settleResize(){if(drag?.type!=="resize")return;const p=parts.find(q=>q.id===drag.id);if(p){const z=resizeRestZ(p);if(z+p.h<=room.z)p.z=z;else Object.assign(p,drag.original);editSelected();draw();}}
 function finishResize(cancel=false){
  if(!resizeMode)return;
@@ -606,21 +717,15 @@ canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect(),m
  const f=floorPoint(mx,my),items=drag.items,others=parts.filter(q=>!selectedIds.has(q.id));
  const snapped=snapMove(items,[...others,...fixedObstacles()],f[0]-drag.start[0],f[1]-drag.start[1]);const dx=snapped.x,dy=snapped.y;let lift=Math.max(...items.map(p=>floorZ({...p,x:p.x+dx,y:p.y+dy})-p.z)),changed=true;const obstacles=[...others,...fixedObstacles()];
  if(items.some(p=>p.ceiling)){if(items.every(p=>p.ceiling)&&items.every(p=>!obstacles.some(q=>intersects({...p,x:p.x+dx,y:p.y+dy},q)))){for(const p of items){const q=parts.find(a=>a.id===p.id);Object.assign(q,{x:p.x+dx,y:p.y+dy,z:room.z-p.h});}editSelected();draw();}return;}
- while(changed){changed=false;for(const p of items)for(const q of obstacles){if(Math.abs(p.x+dx-q.x)<(p.w+q.w)/2&&Math.abs(p.y+dy-q.y)<(p.d+q.d)/2&&p.z+lift<q.z+q.h&&p.z+lift+p.h>q.z){const next=q.z+q.h-p.z;if(next>lift){lift=next;changed=true;}}}}
- if(items.every(p=>p.z+lift+p.h<=room.z)){for(const p of items){const q=parts.find(a=>a.id===p.id);if(q)Object.assign(q,{x:p.x+dx,y:p.y+dy,z:p.z+lift});}editSelected();draw();}
+ for(let i=0;i<128;i++){let step=0;for(const p of items)for(const q of obstacles)step=Math.max(step,collisionLift({...p,x:p.x+dx,y:p.y+dy,z:p.z+lift},q));if(!step)break;lift+=step;if(items.some(p=>p.z+lift+p.h>room.z))break;}
+ if(items.every(p=>p.z+lift+p.h<=room.z&&!obstacles.some(q=>intersects({...p,x:p.x+dx,y:p.y+dy,z:p.z+lift},q)))){for(const p of items){const q=parts.find(a=>a.id===p.id);if(q)Object.assign(q,{x:p.x+dx,y:p.y+dy,z:p.z+lift});}editSelected();draw();}
  }
  else{let p=parts.find(a=>a.id===drag.id),f=floorPoint(mx,my);if(p){const old={x:p.x,y:p.y,z:p.z};const base={...p,x:0,y:0};const snapped=snapMove([base],[...parts.filter(q=>q.id!==p.id),...fixedObstacles()],drag.dx+f[0],drag.dy+f[1]);p.x=snapped.x;p.y=snapped.y;p.z=floorZ(p);clampPart(p);
  // Lift the dragged part only when it vertically intersects another part or a wheelhouse.
  const obstacles=[...parts.filter(q=>q.id!==p.id),...fixedObstacles()];
  if(p.ceiling){if(obstacles.some(q=>intersects(p,q)))Object.assign(p,old);editSelected();draw();return;}
- let liftTo=p.z,changed=true,guard=0;
- while(changed&&guard++<obstacles.length+2){changed=false;for(const q of obstacles){
-  const xy=Math.abs(p.x-q.x)<(p.w+q.w)/2&&Math.abs(p.y-q.y)<(p.d+q.d)/2;
-  const zhit=p.z<q.z+q.h&&p.z+p.h>q.z;
-  if(xy&&zhit&&q.z+q.h>liftTo){liftTo=q.z+q.h;changed=true}
- }if(changed)p.z=liftTo;}
-
- if(p.z+p.h>room.z)Object.assign(p,old);
+ p.z=restingHeight(p,obstacles,p.z);
+ if(p.z+p.h>room.z||obstacles.some(q=>intersects(p,q)))Object.assign(p,old);
  editSelected();draw()}}
 });
 canvas.addEventListener('pointerup',e=>{const d=drag;settleResize();drag=null;renderList();if(e.button===0&&d?.type==='resizeLeftPending'&&performance.now()-d.started<350&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<4){finishResize();return;}if(e.button===2&&d?.type==='rightPending'&&performance.now()-d.started<350&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<4){const r=canvas.getBoundingClientRect();openPartMenu(e,hitTest(e.clientX-r.left,e.clientY-r.top));}});canvas.addEventListener('pointercancel',()=>{settleResize();drag=null;renderList()});const partMenu=$('partMenu');
@@ -716,8 +821,23 @@ function showDrawing(){
 $('drawingPreview').onclick=()=>{if(previewMode)setDrawing(!drawingMode);};
 
 $('previewToggle').onclick=()=>setPreview(!previewMode);
-$('settingsToggle').onclick=()=>$('settingsDialog').showModal();$('settingsClose').onclick=()=>$('settingsDialog').close();$('aaQuality').onchange=()=>{aaScale=Number($('aaQuality').value);draw();};$('settingsDialog').addEventListener('keydown',e=>e.stopPropagation());
+$('settingsToggle').onclick=()=>$('settingsDialog').showModal();$('settingsClose').onclick=()=>$('settingsDialog').close();$('aaQuality').onchange=()=>{aaScale=Number($('aaQuality').value);draw();saveDevice();};$('settingsDialog').addEventListener('keydown',e=>e.stopPropagation());
+$('drawingSettingsOpen').onclick=()=>{$('settingsDialog').close();$('drawingSettingsDialog').showModal();};
+$('drawingSettingsBack').onclick=()=>{$('drawingSettingsDialog').close();$('settingsDialog').showModal();};
+$('drawingSettingsDialog').addEventListener('keydown',e=>e.stopPropagation());
+$('drawingSettingsDialog').addEventListener('cancel',e=>{e.preventDefault();$('drawingSettingsBack').click();});
 
+{
+ const handle=$('catalogDivider'),list=$('toolCase'),key='van-layout.catalogHeight';
+ let height=250,start=null;
+ function setHeight(v,save=false){const max=Math.max(90,Math.round(innerHeight*.7));height=Math.min(max,Math.max(90,Math.round(v)));list.style.setProperty('--catalog-height',height+'px');handle.setAttribute('aria-valuemin','90');handle.setAttribute('aria-valuemax',String(max));handle.setAttribute('aria-valuenow',String(height));if(save)try{localStorage.setItem(key,String(height));}catch(e){}}
+ try{height=Number(localStorage.getItem(key))||250;}catch(e){}
+ setHeight(height);window.addEventListener('resize',()=>setHeight(height));
+ handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();start={y:e.clientY,h:list.getBoundingClientRect().height};handle.setPointerCapture(e.pointerId);});
+ handle.addEventListener('pointermove',e=>{if(start)setHeight(start.h+e.clientY-start.y);});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(event,()=>{if(start){start=null;setHeight(height,true);}});
+ handle.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','Home','End'].includes(e.key)){e.preventDefault();e.stopPropagation();setHeight(e.key==='Home'?90:e.key==='End'?innerHeight*.7:height+(e.key==='ArrowDown'?20:-20),true);}});
+}
 const touchPoints=new Map();let touchGesture=null,touchTimer=null;
 const stopTimer=()=>{clearTimeout(touchTimer);touchTimer=null;};
 function touchRefresh(){renderList();editSelected();draw();}
