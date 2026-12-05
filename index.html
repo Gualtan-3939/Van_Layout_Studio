@@ -68,9 +68,11 @@ body.mobileUI:not(.preview) .mobileRotate{display:flex;position:absolute;right:8
 #catalogDialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;width:min(440px,92vw);max-height:88dvh;overflow:auto;padding:14px}#catalogDialog::backdrop{background:#0008}.catalogList{display:grid;gap:4px;max-height:250px;overflow:auto}.catalogList button{text-align:left;white-space:normal;overflow-wrap:anywhere}.catalogList button.active{border-color:var(--accent);background:#193d50}.catalogHeading{font-size:12px;font-weight:700;color:var(--accent);padding:8px 3px 2px;border-bottom:1px solid var(--line)}.catalogList small{display:block;color:var(--muted)}#catalogDialog .row{margin-top:7px}#catalogDialog button{min-height:40px}
 #outputToolbar[hidden]{display:none}body.preview .canvasWrap .toolbar:not(.outputToolbar){right:auto;max-width:calc(100% - 240px)}body.preview .canvasWrap .outputToolbar{left:auto;right:12px;bottom:12px;justify-content:flex-end;max-width:100%} @media(max-width:800px){body.preview .canvasWrap .toolbar:not(.outputToolbar){bottom:58px;right:6px;max-width:none}body.preview .canvasWrap .outputToolbar{right:6px;bottom:12px}#drawingOverlay{padding-bottom:145px}}
 #printSheet{display:none}@page{size:A4 landscape;margin:0}@media print{body.printing{background:white!important;margin:0!important;padding:0!important;display:block!important;overflow:visible!important;height:auto!important}body.printing>*:not(#printSheet){display:none!important}body.printing #printSheet{display:flex!important;align-items:center;justify-content:center;width:297mm;height:210mm;overflow:hidden;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printSheet svg,#printSheet img{display:block;width:100%;height:100%;object-fit:contain}}
+@media(min-width:901px){body:not(.mobileUI) #toolCase{resize:vertical;min-height:90px;max-height:70vh;height:250px;overflow:auto;}}
 </style>
 <style>
 #drawingPreview[hidden],#drawingOverlay[hidden]{display:none}#drawingOverlay{position:absolute;inset:0;z-index:10;background:white;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px 8px 80px;box-sizing:border-box}#drawingSheet{display:block;width:100%;height:100%}.canvasWrap .toolbar{z-index:11}.toolbar button:disabled{opacity:.38;cursor:not-allowed}body.drawingMode .hud,body.drawingMode .hoverName{visibility:hidden} @media(max-width:620px){#drawingOverlay{padding-bottom:125px}}
+@media(min-width:901px){body:not(.mobileUI) #toolCase{resize:vertical;min-height:90px;max-height:70vh;height:250px;overflow:auto;}}
 </style><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#10151d"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"></head>
 <body>
 <header><div class="logo">VAN <span>LAYOUT</span> STUDIO（ベータ版）</div><div class="sub">オフライン荷室3Dレイアウト設計ツール</div><button id="settingsToggle" type="button">☰ メニュー</button></header>
@@ -108,7 +110,7 @@ body.mobileUI:not(.preview) .mobileRotate{display:flex;position:absolute;right:8
  <div class="mobileRotate" aria-label="パーツの90度回転"><button id="quickRotateX" type="button" aria-label="X軸に90度回転" disabled>↻ X</button><button id="quickRotateY" type="button" aria-label="Y軸に90度回転" disabled>↻ Y</button><button id="quickRotateZ" type="button" aria-label="Z軸に90度回転" disabled>↻ Z</button></div>
  <div id="hoverName" class="hoverName" hidden></div>
  <div class="hud" id="hud">3Dビュー　|　ドラッグで視点回転・パーツ移動</div>
- <div id="drawingOverlay" hidden><svg id="drawingSheet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="背面図・左面図・上面図"></svg></div><div class="toolbar"><button id="grid">グリッド ON</button><button id="roadPreview" type="button" hidden aria-pressed="false">二車線道路 OFF</button><button id="whitePreview" type="button" hidden aria-pressed="false">白背景 OFF</button><button id="drawingPreview" type="button" hidden>図面</button><button id="previewToggle" type="button">プレビュー</button></div><div class="toolbar outputToolbar" id="outputToolbar" hidden><button id="capturePreview" type="button" hidden>キャプチャ保存</button><button id="printPreview" type="button">印刷</button></div>
+ <div id="drawingOverlay" hidden><svg id="drawingSheet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="背面図・左面図・上面図"></svg></div><div class="toolbar"><button id="grid">グリッド ON</button><button id="roadPreview" type="button" hidden aria-pressed="false"></button><button id="whitePreview" type="button" hidden aria-pressed="false">白背景 OFF</button><button id="ceilingEdit" type="button">上面編集 OFF</button><button id="outlineDrawing" hidden type="button">輪郭線 OFF</button><button id="drawingPreview" type="button" hidden>図面</button><button id="previewToggle" type="button">プレビュー</button></div><div class="toolbar outputToolbar" id="outputToolbar" hidden><button id="capturePreview" type="button" hidden>キャプチャ保存</button><button id="printPreview" type="button">印刷</button></div>
  <div class="help">右クリック＋ドラッグ：視点回転　／　短い右クリック：複製・消去<br>何もない場所をドラッグ：視点回転　／　ミドルクリック＋ドラッグ：視点中心移動<br>パーツをドラッグ：移動（干渉時は自動で上に配置）　／　ホイール：拡大縮小</div>
 </section>
 <aside class="panel right">
@@ -141,8 +143,8 @@ body.mobileUI:not(.preview) .mobileRotate{display:flex;position:absolute;right:8
 </aside>
 <nav class="mobileNav"><button id="mobileAdd">追加</button><button id="mobileEdit">寸法・位置</button></nav></main>
 <div id="partMenu" hidden><button id="menuResize" type="button">サイズの変更</button><button id="menuDuplicate" type="button">複製</button><button id="menuDelete" type="button" class="danger">消去</button></div>
-<dialog id="clearDialog"><h3>警告：全てクリア</h3><p>現在配置している全てのパーツを消去し、荷室寸法を初期値に戻します。</p><p>未保存の変更は失われます。保存済みレイアウト・登録パーツ・設定は削除されません。</p><p>本当に全てクリアしますか？</p><div class="row"><button id="clearCancel" type="button" autofocus>キャンセル</button><button id="clearConfirm" type="button" class="danger">全てクリア</button></div></dialog><dialog id="settingsDialog"><h3>描画設定</h3><label for="aaQuality">アンチエイリアス</label><select id="aaQuality"><option value="1">無し</option><option value="1.5">低</option><option value="2">中</option><option value="3">高</option><option value="4">最高</option></select><p>WebGL GPU描画（非対応環境では従来方式）。高画質ほど描画負荷が増加します。</p><button id="settingsClose" type="button">閉じる</button></dialog>
-<dialog id="mobileMainMenu"><h3>メニュー</h3><button id="mobileFile">ファイル</button><button id="mobileRoom">荷室設定</button><button id="mobileCatalog">パーツの登録</button><button id="mobileSettings">設定</button><button id="manualUpdate">アップデートを確認</button><button id="mobileMenuClose">閉じる</button><div style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted)"><span id="appVersion"></span> · <a id="repoLink" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">GitHub リポジトリ</a></div></dialog>
+<dialog id="clearDialog"><h3>警告：全てクリア</h3><p>現在配置している全てのパーツを消去し、荷室寸法を初期値に戻します。</p><p>未保存の変更は失われます。保存済みレイアウト・登録パーツ・設定は削除されません。</p><p>本当に全てクリアしますか？</p><div class="row"><button id="clearCancel" type="button" autofocus>キャンセル</button><button id="clearConfirm" type="button" class="danger">全てクリア</button></div></dialog><dialog id="settingsDialog"><h3>描画設定</h3><label for="aaQuality">アンチエイリアス</label><select id="aaQuality"><option value="1">無し</option><option value="1.5">低</option><option value="2">中</option><option value="3">高</option><option value="4">最高</option></select><p>WebGL GPU描画（非対応環境では従来方式）。高画質ほど描画負荷が増加します。</p><button id="mobileCatalog">パーツの登録</button><button id="manualUpdate">アップデートを確認</button><button id="settingsClose" type="button">閉じる</button></dialog>
+<dialog id="mobileMainMenu"><h3>メニュー</h3><button id="mobileFile">ファイル</button><button id="mobileRoom">荷室設定</button><button id="mobileSettings">設定</button><button id="mobileMenuClose">閉じる</button><div style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted)"><span id="appVersion"></span> · <a id="repoLink" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">GitHub リポジトリ</a></div></dialog>
 <dialog id="mobileMenuDialog"><div id="mobileMenuContent"></div><button id="mobileContentClose">閉じる</button></dialog>
 <dialog id="layoutDialog"><h3 id="layoutDialogTitle">レイアウト</h3><p class="notice">Van Layout Studio / Layouts</p><div id="layoutFiles" class="catalogList" style="max-height:45vh;overflow:auto"></div><div id="layoutNameArea"><label for="layoutName">ファイル名</label><input id="layoutName" maxlength="100" placeholder="レイアウト名"></div><p id="layoutMessage" class="notice" role="status"></p><div class="row"><button id="layoutConfirm" class="primary">保存</button><button id="layoutRemove" class="danger">削除</button><button id="layoutCancel">閉じる</button></div></dialog><dialog id="catalogDialog"><h3>パーツの登録</h3><div id="catalogManage" class="catalogList"></div><label>名称</label><input id="catName" maxlength="120"><div class="row"><div><label>幅 X (mm)</label><input id="catW" type="number" min="1"></div><div><label>奥行 Y (mm)</label><input id="catD" type="number" min="1"></div><div><label>高さ Z (mm)</label><input id="catH" type="number" min="1"></div></div><label>パーツの種類</label><select id="catType"><option>充電工具</option><option>ケース</option><option>収納</option><option>その他</option></select><label>色</label><input id="catColor" type="color" value="#62a7b9"><div class="row"><button id="catNew">新規登録</button><button id="catUpdate">変更保存</button></div><div class="row"><button id="catUp">↑ 上へ</button><button id="catDown">↓ 下へ</button><button id="catDelete" class="danger">消去</button></div><p class="notice">登録内容は端末内に保存されます。配置済みパーツには影響しません。</p><button id="catClose">閉じる</button></dialog><script>
 (()=>{
@@ -151,13 +153,14 @@ const selectedIds=new Set();
 let inspectedId=null,lastTap=null;
 const mobileUI=matchMedia('(pointer: coarse)').matches;document.body.classList.toggle('mobileUI',mobileUI);
 let W=800,H=600, yaw=-0.72,pitch=0.72,scale=0.22,grid=true,selected=null,drag=null,centerX=1500,centerY=760;
-const BUILD=93, APP_VERSION='V'+Math.floor(BUILD/1000)+'.'+Math.floor(BUILD%1000/10)+'.'+BUILD%10;
-$('appVersion').textContent=APP_VERSION;
+const BUILD=94, APP_VERSION='V'+Math.floor(BUILD/1000)+'.'+Math.floor(BUILD%1000/10)+'.'+BUILD%10;
+$('appVersion').textContent=APP_VERSION;window.APP_VERSION=APP_VERSION;
 {const host=location.hostname, repo=location.pathname.split('/').filter(Boolean)[0];const owner=host.endsWith('.github.io')?host.slice(0,-10):'';const a=$('repoLink');if(owner)a.href='https://github.com/'+owner+'/'+(repo&&repo!=='index.html'?encodeURIComponent(repo):owner+'.github.io');else{a.removeAttribute('href');a.textContent='GitHub リポジトリ（公開URLから特定不可）';}}
 const geometryDefaults={whLength:800,whWidth:210,whHeight:230,whRear:590,doorWidth:1085};
 function normalizeRoom(r){return {...geometryDefaults,whLength:Math.min(800,r.x),whWidth:Math.min(210,r.y/2),whHeight:Math.min(230,r.z),whRear:Math.min(590,Math.max(0,r.x-800)),doorWidth:Math.min(1085,r.x),...r};}
 function validRoom(r){return [r.x,r.y,r.z,r.whLength,r.whWidth,r.whHeight,r.doorWidth].every(v=>Number.isFinite(v)&&v>0)&&Number.isFinite(r.whRear)&&r.whRear>=0&&r.whLength+r.whRear<=r.x&&r.whWidth*2<=r.y&&r.whHeight<=r.z&&r.doorWidth<=r.x;}
 function syncRoomInputs(){['len','wid','hei'].forEach((id,i)=>$(id).value=[room.x,room.y,room.z][i]);for(const id of Object.keys(geometryDefaults))$(id).value=room[id];}
+let ceilingMode=false;
 let room=normalizeRoom({x:2980,y:1520,z:1320}),parts=[],nextId=1;
 function fixedWheelHouses(){return [room.whWidth/2,room.y-room.whWidth/2].map(y=>({x:room.x-room.whRear-room.whLength/2,y,z:0,w:room.whLength,d:room.whWidth,h:room.whHeight}));}
 let wheelHouses=fixedWheelHouses();
@@ -214,6 +217,7 @@ try{const saved=JSON.parse(localStorage.getItem(catalogKey));if(Array.isArray(sa
 try{if(!localStorage.getItem('van-layout-catalog-v73-migrated')){for(const [key,k] of Object.entries(newCatalogParts))if(!Object.hasOwn(toolCases,key)&&!Object.values(toolCases).some(v=>v.name===k.name))toolCases[key]=k;localStorage.setItem(catalogKey,JSON.stringify(Object.entries(toolCases)));localStorage.setItem('van-layout-catalog-v73-migrated','1');}}catch(e){}
 const v77Types={goodman:'充電工具',bosch_laser:'充電工具',ikura_angle:'充電工具',densan_screws:'ケース',paint_basket:'ケース',iris_okamochi:'ケース'};
 try{if(!localStorage.getItem('van-layout-catalog-v77-migrated')){for(const [key,type] of Object.entries(v77Types))if(Object.hasOwn(toolCases,key))toolCases[key].type=type;localStorage.setItem(catalogKey,JSON.stringify(Object.entries(toolCases)));localStorage.setItem('van-layout-catalog-v77-migrated','1');}}catch(e){}
+try{if(!localStorage.getItem('van-layout-catalog-v94-migrated')){const changes={"angle40": {"name": "アングル", "w": 500}, "pail": {"name": "ペール缶20L", "c": "#92989e"}, "iris_okamochi": {"name": "IRIS ハードケース500", "c": "#45494e"}, "paint_basket": {"name": "リングスター スーパーバスケットSB-560"}, "densan_screws": {"name": "DENSAN パーツボックスND-405"}, "makita_jigsaw": {"name": "Makita レシプロソー"}, "cement_shelf": {"name": "大阪製罐 ミゼットキャビネットM8", "w": 420, "d": 410, "h": 540}};for(const [id,v] of Object.entries(changes))if(toolCases[id])Object.assign(toolCases[id],v);delete toolCases.cement_bigbox;toolCases.lumber24??={name:'2×4材',w:910,d:90,h:40,c:'#c9a474',type:'その他'};for(const k of Object.values(toolCases))if(k.type==='充電工具'&&!k.name.endsWith(' ケース'))k.name+=' ケース';localStorage.setItem(catalogKey,JSON.stringify(Object.entries(toolCases)));localStorage.setItem('van-layout-catalog-v94-migrated','1');}}catch(e){}
 let catalogPick=Object.keys(toolCases)[0]||null,managePick=null;
 function partType(p){return types.includes(p.type)?p.type:defaultTypes.find(k=>p.name.replace(/(?: \(コピー\))+$/,'')===k.name)?.type||'その他';}
 function catalogButtons(id,selected,onPick){const el=$(id);el.replaceChildren();for(const type of types){const entries=Object.entries(toolCases).filter(([,k])=>k.type===type);if(!entries.length)continue;const heading=document.createElement('div');heading.className='catalogHeading';heading.textContent=type;el.append(heading);for(const [key,k] of entries){const b=document.createElement('button'),name=document.createElement('span'),dim=document.createElement('small');b.type='button';b.classList.toggle('active',key===selected);name.textContent=k.name;dim.textContent=(k.shape==='cylinder'&&k.w===k.d?`φ${k.w}×${k.h}`:`${k.w}×${k.d}×${k.h}`)+' mm ｜ '+k.type;b.append(name,dim);b.onclick=()=>onPick(key);el.append(b);}}}
@@ -304,10 +308,10 @@ function rasterScene(){
  }
  const tmp=document.createElement('canvas');tmp.width=rw;tmp.height=rh;tmp.getContext('2d').putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(tmp,0,0,W,H);
 }
-function isPail(p){return p.shape==='cylinder' && p.name.replace(/(?: \(コピー\))+$/,'')==='ペイル缶';}
+function isPail(p){return p.shape==='cylinder' && p.name.replace(/(?: \(コピー\))+$/,'').match(/^(ペイル缶|ペール缶20L)$/);}
 function partCylinder(p){
  const dims=[p.w,p.d,p.h],center=[p.x,p.y,p.z+p.h/2],a=['x','y','z'].indexOf(p.cylinderAxis||'z'),u=(a+1)%3,v=(a+2)%3,n=48;
- const cup=isPail(p),sign=cup?(p.cupSign||1):1,t=Math.min(20,dims[a]/2,dims[u]/2-.01,dims[v]/2-.01);
+ const cup=isPail(p),sign=cup?(p.cupSign||1):1,t=Math.min(10,dims[a]/2,dims[u]/2-.01,dims[v]/2-.01);
  const ring=(level,inset=0)=>Array.from({length:n},(_,i)=>{const theta=i*2*Math.PI/n,q=center.slice();q[a]+=level*sign;q[u]+=Math.cos(theta)*(dims[u]/2-inset);q[v]+=Math.sin(theta)*(dims[v]/2-inset);return q;});
  const lo=ring(-dims[a]/2),hi=ring(dims[a]/2),innerTop=cup?ring(dims[a]/2,t):null,innerBottom=cup?ring(-dims[a]/2+t,t):null;
  surfaceNormal=-(a+1)*sign;face(lo,shade(p.c,.75));surfaceNormal=(a+1)*sign;if(!cup)face(hi,shade(p.c,1.08));else face(innerBottom,shade(p.c,.68));
@@ -372,7 +376,7 @@ function drawCab(){
  const seats=[];
  // Seat rear edge at X=-100; each seat moves 100 mm outward.
  for(const yy of [room.y*.27-100,room.y*.73+100]){
- seats.push({x:-571.25,y:yy,z:280,w:397.5,d:420,h:100,c:'#70879a'},
+ seats.push({x:-571.25,y:yy,z:280,w:397.5,d:420,h:100,c:'#52697b'},
  {x:-315,y:yy,z:280,w:115,d:420,h:580,c:'#52697b'},
  {x:-315,y:yy,z:860,w:110,d:230,h:140,c:'#52697b'});
  }
@@ -380,7 +384,7 @@ function drawCab(){
  seats.forEach(p=>p.x+=157.5);
  // Shared seat pedestal: original front edge retained, rear edge at cargo front X=0.
  const baseFront=-520+157.5-450/2;
- seats.push({x:baseFront/2,y:room.y/2,z:0,w:-baseFront,d:room.y*.46+200+390,h:280,c:'#40596c'});
+ seats.push({x:baseFront/2,y:room.y/2,z:0,w:-baseFront,d:room.y*.46+200+390,h:280,c:'#52697b'});
  seats.sort((a,b)=>depthOf([a.x,a.y,a.z+a.h/2])-depthOf([b.x,b.y,b.z+b.h/2])).forEach(cube);
  cylinder(-905,room.y*.27-100,590-55*Math.tan(.35),25,120,'x','#52616e');
  cylinder(-850,room.y*.27-100,590,175,45,'x','#65717c');
@@ -444,7 +448,7 @@ function scheduleDraw(){if(!framePending)framePending=requestAnimationFrame(()=>
 function draw(){if(framePending){cancelAnimationFrame(framePending);framePending=0;}
  ctx.clearRect(0,0,W,H);ctx.fillStyle=previewMode&&whiteBackground?'#ffffff':'#0b1118';ctx.fillRect(0,0,W,H);
  surfaces=[];surfaceId=0;referenceFloor=true;
- if(previewMode&&roadVisible)drawRoad();
+ 
  cargoFloor();
  if(grid){const col=lightPreview()?'#aab8c4':'#2b3b4b';const xs=[0,Math.min(490,room.x),Math.max(Math.min(490,room.x),Math.min(room.doorWidth-85,room.x)),room.x],ys=[0,150,room.y-150,room.y];for(let i=0;i<3;i++)for(let j=0;j<3;j++){const a=xs[i],b=xs[i+1],c=ys[j],d=ys[j+1];if(b<=a||d<=c)continue;const z=(i===1&&j!==1?-230:0)+.1;for(let x=Math.ceil(a/250)*250;x<b;x+=250)face([[x,c,z],[Math.min(x+3,b),c,z],[Math.min(x+3,b),d,z],[x,d,z]],col);for(let y=Math.ceil(c/250)*250;y<d;y+=250)face([[a,y,z],[b,y,z],[b,Math.min(y+3,d),z],[a,Math.min(y+3,d),z]],col);}}
 
@@ -462,7 +466,7 @@ function draw(){if(framePending){cancelAnimationFrame(framePending);framePending
  updateHoverName();
 }
 function fits(p,r=room){return [p.w,p.d,p.h].every(v=>Number.isFinite(v)&&v>0)&&p.w<=r.x&&p.d<=r.y&&p.h<=r.z;}
-function clampPart(p){p.x=Math.max(p.w/2,Math.min(room.x-p.w/2,Number.isFinite(p.x)?p.x:room.x/2));p.y=Math.max(p.d/2,Math.min(room.y-p.d/2,Number.isFinite(p.y)?p.y:room.y/2));p.z=Math.max(floorZ(p),Math.min(room.z-p.h,Number.isFinite(p.z)?p.z:0));}
+function clampPart(p){if(p.ceiling)p.z=room.z-p.h;p.x=Math.max(p.w/2,Math.min(room.x-p.w/2,Number.isFinite(p.x)?p.x:room.x/2));p.y=Math.max(p.d/2,Math.min(room.y-p.d/2,Number.isFinite(p.y)?p.y:room.y/2));p.z=Math.max(floorZ(p),Math.min(room.z-p.h,Number.isFinite(p.z)?p.z:0));}
 // Snap only nearby footprints; the cargo centerline is an independent Y target.
 function snapMove(items, obstacles, rawX, rawY){
  const raw={x:rawX,y:rawY}, bounded={}, limits={};
@@ -506,14 +510,14 @@ function selectPart(id,extend=false){
 }
 function intersects(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)/2-1e-6&&Math.abs(a.y-b.y)<(a.d+b.d)/2-1e-6&&a.z<b.z+b.h-1e-6&&a.z+a.h>b.z+1e-6;}
 function findFreePosition(p){
- const obs=[...parts,...fixedObstacles()], xs=[p.w/2,room.x-p.w/2,p.x],ys=[p.d/2,room.y-p.d/2,p.y],zs=[0];
- for(const q of obs){xs.push(q.x-(q.w+p.w)/2,q.x+(q.w+p.w)/2);ys.push(q.y-(q.d+p.d)/2,q.y+(q.d+p.d)/2);zs.push(q.z+q.h);}
+ const obs=[...parts,...fixedObstacles()], xs=[p.w/2,room.x-p.w/2,p.x],ys=[p.d/2,room.y-p.d/2,p.y],zs=[p.ceiling?room.z-p.h:0];
+ for(const q of obs){xs.push(q.x-(q.w+p.w)/2,q.x+(q.w+p.w)/2);ys.push(q.y-(q.d+p.d)/2,q.y+(q.d+p.d)/2);if(!p.ceiling)zs.push(q.z+q.h);}
  const valid=(a,min,max)=>[...new Set(a)].filter(v=>v>=min&&v<=max);
  const xx=valid(xs,p.w/2,room.x-p.w/2),yy=valid(ys,p.d/2,room.y-p.d/2);
  for(const z of valid(zs,0,room.z-p.h).sort((a,b)=>a-b)){let best=null,dist=Infinity;for(const x of xx)for(const y of yy){const d=(x-p.x)**2+(y-p.y)**2;if(d>=dist)continue;const q={...p,x,y,z};if(!obs.some(a=>intersects(q,a))){best=q;dist=d;}}if(best){Object.assign(p,best);return true;}}
  return false;
 }
-function add(kind){let k=kinds[kind],p={id:nextId++,name:k.name,w:k.x,d:k.y,h:k.z,x:room.x/2,y:room.y/2,z:0,c:k.c,rot:0};if(!acceptPart(p))return;if(!findFreePosition(p)){alert("干渉せずに配置できる空きスペースがありません。");return;}parts.push(p);selectPart(p.id);renderList();editSelected();draw()}
+function add(kind){let k=kinds[kind],p={id:nextId++,name:k.name,w:k.x,d:k.y,h:k.z,x:room.x/2,y:room.y/2,z:0,ceiling:ceilingMode,c:k.c,rot:0};if(!acceptPart(p))return;if(!findFreePosition(p)){alert("干渉せずに配置できる空きスペースがありません。");return;}parts.push(p);selectPart(p.id);renderList();editSelected();draw()}
 function renderList(){$('objectList').innerHTML='';parts.forEach(p=>{let d=document.createElement('div');d.className='obj'+(selectedIds.has(p.id)?' active':'');d.innerHTML=`<i class="swatch" style="background:${p.c}"></i><span></span><small></small>`;d.children[1].textContent=p.name;d.children[2].textContent=`${p.w}×${p.d}`;d.onclick=e=>{if(resizeMode){if(p.id!==resizeMode.id){finishResize();}return;}selectPart(p.id,e.shiftKey);renderList();editSelected();draw()};d.oncontextmenu=e=>openPartMenu(e,p);$('objectList').append(d)})}
 function editSelected(){let p=parts.find(a=>a.id===selected);for(const axis of ["X","Y","Z"])$("quickRotate"+axis).disabled=!p||selectedIds.size!==1;$('noSelection').hidden=!!p&&selectedIds.size===1;$('editor').hidden=!p||selectedIds.size>1;$('noSelection').textContent=selectedIds.size>1?`${selectedIds.size} 個のパーツを選択中（個別編集は単一選択時のみ）`:'パーツを追加または選択してください。';if(!p||selectedIds.size>1)return;[['pname','name'],['ptype','type'],['px','w'],['py','d'],['pz','h'],['xx','x'],['yy','y'],['zz','z'],['color','c']].forEach(([id,key])=>$(id).value=key==='type'?partType(p):p[key])}
 function updateChecks(){let outside=0,coll=0;parts.forEach(p=>{if(p.x-p.w/2<0||p.x+p.w/2>room.x||p.y-p.d/2<0||p.y+p.d/2>room.y||p.z<floorZ(p)||p.z+p.h>room.z)outside++});for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){let a=parts[i],b=parts[j];if(Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<(a.d+b.d)/2&&a.z<b.z+b.h&&a.z+a.h>b.z)coll++}
@@ -525,7 +529,7 @@ function applyPreset(){let v=presets[$('vehicle').value][ $('body').value];['len
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>add(b.dataset.kind));
 $('addToolCase').onclick=()=>{
  const k=toolCases[catalogPick];if(!k)return;
- const p={id:nextId++,name:k.name,type:k.type,w:k.w,d:k.d,h:k.h,x:room.x/2,y:room.y/2,z:0,c:k.c,rot:0,...(k.shape?{shape:k.shape,cylinderAxis:k.cylinderAxis}:{})};
+ const p={id:nextId++,name:k.name,type:k.type,w:k.w,d:k.d,h:k.h,x:room.x/2,y:room.y/2,z:0,ceiling:ceilingMode,c:k.c,rot:0,...(k.shape?{shape:k.shape,cylinderAxis:k.cylinderAxis}:{})};
  if(!acceptPart(p))return;if(!findFreePosition(p)){alert("干渉せずに配置できる空きスペースがありません。");return;}parts.push(p);selectPart(p.id);renderList();editSelected();draw();
 };
 function rotatePart(axis){let p=parts.find(a=>a.id===selected);if(!p)return;const old={...p};if(axis==='x')[p.d,p.h]=[p.h,p.d];else if(axis==='y')[p.w,p.h]=[p.h,p.w];else [p.w,p.d]=[p.d,p.w];if(!acceptPart(p)){Object.assign(p,old);return;}if(p.shape==='cylinder'){const swaps=axis==='x'?['y','z']:axis==='y'?['x','z']:['x','y'];const i=swaps.indexOf(p.cylinderAxis);if(i>=0){if(isPail(p)){const flip=axis==='y'?i===0:i===1;p.cupSign=(p.cupSign||1)*(flip?-1:1);}p.cylinderAxis=swaps[1-i];}}if(p.shape==='angle')p.angleAxes=rotateAngleAxes(p.angleAxes||[1,2,3],axis);p.rotAxis=axis;p.rot=((p.rot||0)+90)%360;renderList();editSelected();draw()}
@@ -533,10 +537,10 @@ $('rotateX').onclick=()=>rotatePart('x');$('rotateY').onclick=()=>rotatePart('y'
 for(const axis of ['X','Y','Z'])$('quickRotate'+axis).onclick=()=>{if(selectedIds.size!==1||previewMode)return;if(resizeMode)finishResize();closePartMenu();rotatePart(axis.toLowerCase());};
 $('update').onclick=()=>{let p=parts.find(a=>a.id===selected);if(!p)return;const old={...p};[['pname','name'],['ptype','type'],['px','w'],['py','d'],['pz','h'],['xx','x'],['yy','y'],['zz','z'],['color','c']].forEach(([id,key])=>p[key]=['name','c','type'].includes(key)?$(id).value:+$(id).value);if(!acceptPart(p))Object.assign(p,old);editSelected();renderList();draw()};
 $('ptype').onchange=()=>{const p=parts.find(a=>a.id===selected);if(!p||selectedIds.size!==1)return;p.type=$('ptype').value;renderList();draw();};
-$('zeroZ').onclick=()=>{const p=parts.find(a=>a.id===selected);if(!p)return;const z=floorZ(p);if([...parts.filter(q=>q.id!==p.id),...fixedObstacles()].some(q=>intersects({...p,z},q))){alert("床面に移動すると干渉します。");return;}p.z=z;$('zz').value=p.z;draw();};
+$('zeroZ').onclick=()=>{const p=parts.find(a=>a.id===selected);if(!p)return;const z=p.ceiling?room.z-p.h:floorZ(p);if([...parts.filter(q=>q.id!==p.id),...fixedObstacles()].some(q=>intersects({...p,z},q))){alert("床面に移動すると干渉します。");return;}p.z=z;$('zz').value=p.z;draw();};
 $('delete').onclick=()=>{parts=parts.filter(p=>p.id!==selected);selectPart(null);renderList();editSelected();draw()};
 $('duplicate').onclick=()=>{let p=parts.find(a=>a.id===selected);if(!p)return;let q={...p,id:nextId++,x:p.x+150,y:p.y+150,name:p.name+' (コピー)'};if(!acceptPart(q))return;if(!findFreePosition(q)){alert("複製できる空きスペースがありません。");return;}parts.push(q);selectPart(q.id);renderList();editSelected();draw()};
-$('exportJson').onclick=()=>{let data={app:'Van Layout Studio',version:2,room,wheelHouses,vehicle:$('vehicle').value,body:$('body').value,parts};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(currentLayout||'van-layout')+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('exportJson').onclick=()=>{let data={app:'Van Layout Studio',version:2,room,wheelHouses,vehicle:$('vehicle').value,body:$('body').value,parts};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);const name=prompt("書き出すファイル名",currentLayout||"van-layout");if(!name?.trim()){URL.revokeObjectURL(a.href);return;}a.download=name.trim().replace(/\.json$/i,"")+".json";a.click();URL.revokeObjectURL(a.href)};
 function applyLayout(d){if(!d.room||!validRoom(normalizeRoom(d.room))||!Array.isArray(d.parts))throw Error();if(![d.room.x,d.room.y,d.room.z].every(v=>Number.isFinite(v)&&v>0)||d.parts.some(p=>!fits(p,d.room)))throw Error();if(Object.hasOwn(presets,d.vehicle))$('vehicle').value=d.vehicle;if(Object.hasOwn(presets[$('vehicle').value],d.body))$('body').value=d.body;room=normalizeRoom(d.room);wheelHouses=fixedWheelHouses();parts=d.parts;parts.forEach(p=>{p.type=partType(p);clampPart(p)});nextId=Math.max(0,...parts.map(p=>p.id))+1;syncRoomInputs();selectPart(null);renderList();editSelected();draw();savedLayout=layoutSnapshot();}
 $('importJson').onclick=()=>$('loadFile').click();$('loadFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(!confirmReplace())return;applyLayout(JSON.parse(await f.text()));currentLayout=null;updateLayoutName();saveDevice();}catch(err){alert('JSONファイルを読み込めませんでした。');}finally{e.target.value='';}};
 $('reset').onclick=()=>{const d=$('clearDialog');if(!d.open)d.showModal();};
@@ -544,15 +548,16 @@ $('clearCancel').onclick=()=>$('clearDialog').close();
 $('clearDialog').addEventListener('keydown',e=>e.stopPropagation());
 $('clearConfirm').onclick=()=>{currentLayout=null;updateLayoutName();parts=[];selectPart(null);nextId=1;applyPreset();renderList();editSelected();draw();saveDevice();$('clearDialog').close();if($('mobileMenuDialog').open)$('mobileMenuDialog').close();};
 $('grid').onclick=()=>{if(drawingMode)return;grid=!grid;$('grid').textContent='グリッド '+(grid?'ON':'OFF');draw()};
-function hitTest(mx,my){if(mx<0||my<0||mx>=W||my>=H)return null;const id=pickAt(mx,my)[0];return parts.find(p=>p.id===id)||null;}
+function hitTest(mx,my){if(mx<0||my<0||mx>=W||my>=H)return null;const id=pickAt(mx,my)[0];return parts.find(p=>p.id===id&&!!p.ceiling===ceilingMode)||null;}
+$('ceilingEdit').onclick=()=>{if(resizeMode)finishResize();ceilingMode=!ceilingMode;selectPart(null);renderList();editSelected();$('ceilingEdit').textContent="上面編集 "+(ceilingMode?"ON":"OFF");draw();};
 function floorPoint(mx,my){
  // Convert screen coordinates to world coordinates on z=0 using the current camera rotation.
  const cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);
  const a=(mx-W/2-panX)/scale;
- const b=(my-H*.56-panY)/(scale*Math.max(.12,sp));
+ const b=(my-H*.56-panY+(ceilingMode?room.z*scale*cp:0))/(scale*Math.max(.12,sp));
  return [a*cy+b*sy,-a*sy+b*cy];
 }
-function resizeRestZ(p){const obstacles=[...parts.filter(q=>q.id!==p.id),...fixedObstacles()];let z=floorZ(p);for(let i=0;i<=obstacles.length;i++){const q={...p,z};const hits=obstacles.filter(a=>intersects(q,a));if(!hits.length)return z;z=Math.max(...hits.map(a=>a.z+a.h));}return z;}
+function resizeRestZ(p){if(p.ceiling)return room.z-p.h;const obstacles=[...parts.filter(q=>q.id!==p.id),...fixedObstacles()];let z=floorZ(p);for(let i=0;i<=obstacles.length;i++){const q={...p,z};const hits=obstacles.filter(a=>intersects(q,a));if(!hits.length)return z;z=Math.max(...hits.map(a=>a.z+a.h));}return z;}
 function settleResize(){if(drag?.type!=="resize")return;const p=parts.find(q=>q.id===drag.id);if(p){const z=resizeRestZ(p);if(z+p.h<=room.z)p.z=z;else Object.assign(p,drag.original);editSelected();draw();}}
 function finishResize(cancel=false){
  if(!resizeMode)return;
@@ -565,11 +570,11 @@ function resizeFromDrag(e){
  const delta=Math.round(((e.clientX-d.sx)*d.vx+(e.clientY-d.sy)*d.vy)/(d.vx*d.vx+d.vy*d.vy)*2/10)*10;
  const o=d.original,axis=d.axis,dim=d.dim,sign=d.sign;
  const center=axis==='z'?o.z+o.h/2:o[axis];
- const max=axis==='z'?Math.min(room.z,2*(room.z-center)):2*Math.min(center,room[axis]-center);
+ const max=axis==='z'?(o.ceiling?room.z:Math.min(room.z,2*(room.z-center))):2*Math.min(center,room[axis]-center);
  const n=o[dim]+Math.max(Math.ceil((10-o[dim])/10)*10,Math.min(Math.floor((max-o[dim])/10)*10,delta));
  if(n<=0||n>max+1e-6)return;
  const q={...o,[dim]:n,[axis]:axis==='z'?center-n/2:center};
- const settled={...q,z:resizeRestZ(q)};
+ if(q.ceiling)q.z=room.z-q.h;const settled={...q,z:resizeRestZ(q)};
  if(q.z<floorZ(q)||settled.z+settled.h>room.z)return;
  if([...parts.filter(a=>a.id!==p.id),...fixedObstacles()].some(a=>intersects(q,a)||intersects(settled,a)))return;
  Object.assign(p,q);editSelected();draw();
@@ -600,12 +605,14 @@ canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect(),m
  else if(drag.type==='group'){
  const f=floorPoint(mx,my),items=drag.items,others=parts.filter(q=>!selectedIds.has(q.id));
  const snapped=snapMove(items,[...others,...fixedObstacles()],f[0]-drag.start[0],f[1]-drag.start[1]);const dx=snapped.x,dy=snapped.y;let lift=Math.max(...items.map(p=>floorZ({...p,x:p.x+dx,y:p.y+dy})-p.z)),changed=true;const obstacles=[...others,...fixedObstacles()];
+ if(items.some(p=>p.ceiling)){if(items.every(p=>p.ceiling)&&items.every(p=>!obstacles.some(q=>intersects({...p,x:p.x+dx,y:p.y+dy},q)))){for(const p of items){const q=parts.find(a=>a.id===p.id);Object.assign(q,{x:p.x+dx,y:p.y+dy,z:room.z-p.h});}editSelected();draw();}return;}
  while(changed){changed=false;for(const p of items)for(const q of obstacles){if(Math.abs(p.x+dx-q.x)<(p.w+q.w)/2&&Math.abs(p.y+dy-q.y)<(p.d+q.d)/2&&p.z+lift<q.z+q.h&&p.z+lift+p.h>q.z){const next=q.z+q.h-p.z;if(next>lift){lift=next;changed=true;}}}}
  if(items.every(p=>p.z+lift+p.h<=room.z)){for(const p of items){const q=parts.find(a=>a.id===p.id);if(q)Object.assign(q,{x:p.x+dx,y:p.y+dy,z:p.z+lift});}editSelected();draw();}
  }
  else{let p=parts.find(a=>a.id===drag.id),f=floorPoint(mx,my);if(p){const old={x:p.x,y:p.y,z:p.z};const base={...p,x:0,y:0};const snapped=snapMove([base],[...parts.filter(q=>q.id!==p.id),...fixedObstacles()],drag.dx+f[0],drag.dy+f[1]);p.x=snapped.x;p.y=snapped.y;p.z=floorZ(p);clampPart(p);
  // Lift the dragged part only when it vertically intersects another part or a wheelhouse.
  const obstacles=[...parts.filter(q=>q.id!==p.id),...fixedObstacles()];
+ if(p.ceiling){if(obstacles.some(q=>intersects(p,q)))Object.assign(p,old);editSelected();draw();return;}
  let liftTo=p.z,changed=true,guard=0;
  while(changed&&guard++<obstacles.length+2){changed=false;for(const q of obstacles){
   const xy=Math.abs(p.x-q.x)<(p.w+q.w)/2&&Math.abs(p.y-q.y)<(p.d+q.d)/2;
@@ -635,12 +642,13 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('resize',closePartMenu);window.addEventListener('blur',closePartMenu);window.addEventListener('blur',()=>{hoverPoint=null;updateHoverName();});
 canvas.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.06,Math.min(.65,scale*(e.deltaY<0?1.1:.9)));scheduleDraw()},{passive:false});
 let drawingMode=false;
-function setDrawing(on){drawingMode=on;$('drawingOverlay').hidden=!on;document.body.classList.toggle('drawingMode',on);for(const id of ['grid','roadPreview','whitePreview'])$(id).disabled=on;$('drawingPreview').textContent=on?'3D表示':'図面';$('drawingPreview').setAttribute('aria-pressed',String(on));if(on)showDrawing();}
+let outlineDrawing=false;$('outlineDrawing').onclick=()=>{outlineDrawing=!outlineDrawing;$('outlineDrawing').textContent="輪郭線 "+(outlineDrawing?"ON":"OFF");showDrawing();};
+function setDrawing(on){$('outlineDrawing').hidden=!on;drawingMode=on;$('drawingOverlay').hidden=!on;document.body.classList.toggle('drawingMode',on);for(const id of ['grid','roadPreview','whitePreview'])$(id).disabled=on;$('drawingPreview').textContent=on?'3D表示':'図面';$('drawingPreview').setAttribute('aria-pressed',String(on));if(on)showDrawing();}
 function setPreview(on){
  setDrawing(false);
- if(on&&resizeMode)finishResize();document.querySelectorAll('.mobileOpen').forEach(p=>p.classList.remove('mobileOpen'));closePartMenu();drag=null;hoverPoint=null;inspectedId=null;lastTap=null;previewMode=on;$('drawingPreview').hidden=!on;$('capturePreview').hidden=!on;$('outputToolbar').hidden=!on;$('roadPreview').hidden=!on;$('whitePreview').hidden=!on;document.body.classList.toggle('whitePreview',on&&whiteBackground);document.body.classList.toggle('preview',on);$('previewToggle').textContent=on?'編集画面に戻る':'プレビュー';$('previewToggle').setAttribute('aria-pressed',String(on));resize();
+ if(on&&resizeMode)finishResize();document.querySelectorAll('.mobileOpen').forEach(p=>p.classList.remove('mobileOpen'));closePartMenu();drag=null;hoverPoint=null;inspectedId=null;lastTap=null;previewMode=on;$('ceilingEdit').hidden=on;$('drawingPreview').hidden=!on;$('capturePreview').hidden=!on;$('outputToolbar').hidden=!on;$('roadPreview').hidden=true;$('whitePreview').hidden=!on;document.body.classList.toggle('whitePreview',on&&whiteBackground);document.body.classList.toggle('preview',on);$('previewToggle').textContent=on?'編集画面に戻る':'プレビュー';$('previewToggle').setAttribute('aria-pressed',String(on));resize();
 }
-$('roadPreview').onclick=()=>{if(!previewMode||drawingMode)return;roadVisible=!roadVisible;$('roadPreview').textContent='二車線道路 '+(roadVisible?'ON':'OFF');$('roadPreview').setAttribute('aria-pressed',String(roadVisible));draw();};
+
 $('whitePreview').onclick=()=>{if(!previewMode||drawingMode)return;whiteBackground=!whiteBackground;document.body.classList.toggle('whitePreview',whiteBackground);$('whitePreview').textContent='白背景 '+(whiteBackground?'ON':'OFF');$('whitePreview').setAttribute('aria-pressed',String(whiteBackground));draw();};
 function makeA4Preview(){
  draw();
@@ -685,16 +693,16 @@ function showDrawing(){
  for(let i=0;i<6;i++){const y=m+(sh-2*m)*(i+.5)/6;txt(20,y+4,'FEDCBA'[i],12);txt(sw-20,y+4,'FEDCBA'[i],12);if(i){const t=m+(sh-2*m)*i/6;line([12,t],[m,t],'#555');line([sw-m,t],[sw-12,t],'#555');}}
  const dim=(a,b,label,vertical=false)=>{line(a,b);for(const p of [a,b])line([p[0]-3,p[1]+3],[p[0]+3,p[1]-3]);if(vertical){const x=a[0]-8,y=(a[1]+b[1])/2;const e=add('text',{x,y,transform:`rotate(-90 ${x} ${y})`,'text-anchor':'middle','font-size':11,fill:'#243342'});e.textContent=label;}else txt((a[0]+b[0])/2,a[1]-5,label,11);};
  const view=(name,x,y,w,h,project,depth,dx,dy)=>{
- txt(x+w/2,y-38,name,15);add('rect',{x,y,width:w,height:h,fill:'#f8fafb',stroke:'#344456','stroke-width':1});
+ txt(x+w/2,y-38,name,15);add('rect',{x,y,width:w,height:h,fill:outlineDrawing?'#fff':'#f8fafb',stroke:'#344456','stroke-width':1});
  const sorted=mesh.map(f=>({f,z:f.points.reduce((a,p)=>a+depth(p),0)/f.points.length})).sort((a,b)=>a.z-b.z);
- for(const {f} of sorted){const pts=f.points.map(project);let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a[0]*b[1]-a[1]*b[0];}if(Math.abs(area)<.001)continue;add('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:f.color,stroke:f.color,'stroke-width':.15,'fill-opacity':f.alpha,'stroke-opacity':f.alpha});}
+ for(const {f} of sorted){const pts=f.points.map(project);let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a[0]*b[1]-a[1]*b[0];}if(Math.abs(area)<.001)continue;add('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:outlineDrawing?'#fff':f.color,stroke:outlineDrawing?'#222':f.color,'stroke-width':outlineDrawing?.35:.15,'fill-opacity':f.alpha,'stroke-opacity':f.alpha});}
  add('rect',{x,y,width:w,height:h,fill:'none',stroke:'#344456','stroke-width':1,'stroke-dasharray':'4 2'});
  dim([x,y-15],[x+w,y-15],dx);dim([x-16,y],[x-16,y+h],dy,true);
  };
  view('上面図',ox,oy,L,D,p=>[ox+p[0]*k,oy+(room.y-p[1])*k],p=>p[2],room.x,room.y);
  view('左面図',ox,sideY,L,H,p=>[ox+p[0]*k,sideY+(room.z-p[2])*k],p=>p[1],room.x,room.z);
  view('背面図',rearX,sideY,D,H,p=>[rearX+(room.y-p[1])*k,sideY+(room.z-p[2])*k],p=>p[0],room.y,room.z);
- const table=(x,y,widths,rows,rh=20)=>{const w=widths.reduce((a,b)=>a+b,0);add('rect',{x,y,width:w,height:rows.length*rh,fill:'#fff',stroke:'#222','stroke-width':1});let xx=x;for(const cw of widths.slice(0,-1)){xx+=cw;line([xx,y],[xx,y+rows.length*rh],'#222');}rows.forEach((row,i)=>{if(i)line([x,y+i*rh],[x+w,y+i*rh],'#222');let cx=x;row.forEach((v,j)=>{const t=String(v);const e=add('text',{x:cx+widths[j]/2,y:y+i*rh+rh*.68,'font-size':Math.min(11,(widths[j]-8)/Math.max(1,[...t].length)),'text-anchor':'middle',fill:'#222','font-family':'sans-serif'});e.textContent=t;cx+=widths[j];});});};
+ const table=(x,y,widths,rows,rh=20)=>{const w=widths.reduce((a,b)=>a+b,0);add('rect',{x,y,width:w,height:rows.length*rh,fill:'#fff',stroke:'#222','stroke-width':1});let xx=x;for(const cw of widths.slice(0,-1)){xx+=cw;line([xx,y],[xx,y+rows.length*rh],'#222');}rows.forEach((row,i)=>{if(i)line([x,y+i*rh],[x+w,y+i*rh],'#222');let cx=x;row.forEach((v,j)=>{const t=String(v);const e=add('text',{x:cx+widths[j]/2,y:y+i*rh+rh*.76,'font-size':Math.min(8,(widths[j]-8)/Math.max(1,[...t].length)),'text-anchor':'middle',fill:'#222','font-family':'sans-serif'});e.textContent=t;cx+=widths[j];});});};
  const tx=sw-m-460,ty=sh-m-72;
  const cell=(x,y,w,h,label,value='',size=12)=>{add('rect',{x,y,width:w,height:h,fill:'#fff',stroke:'#222','stroke-width':.8});if(label)txt(x+4,y+8,label,7,'start');if(value){const fs=Math.min(size,h<=24?10:12,(w-8)/Math.max(1,[...String(value)].length));txt(x+w/2,h<=24?y+h-3:y+h*.76,value,fs);}};
  cell(tx,ty,108,24,'車種',$('vehicle').selectedOptions[0].textContent);cell(tx,ty+24,108,24,'仕様',$('body').selectedOptions[0].textContent);cell(tx,ty+48,108,24,'作成日',new Date().toLocaleDateString('ja-JP'));
@@ -722,7 +730,7 @@ function mobilePanels(which){document.querySelectorAll('main>.panel').forEach((p
  $('settingsToggle').onclick=()=>{document.querySelectorAll('.mobileOpen').forEach(p=>p.classList.remove('mobileOpen'));menu.showModal();};
  function openDetail(section){menu.close();storage.append(...content.children);content.append(section);detail.showModal();}
  $('mobileFile').onclick=()=>openDetail(fileSection);$('mobileRoom').onclick=()=>openDetail(roomSection);
- $('mobileCatalog').onclick=()=>{menu.close();refreshCatalog();$('catalogDialog').showModal();};$('mobileSettings').onclick=()=>{menu.close();$('settingsDialog').showModal();};
+ $('mobileCatalog').onclick=()=>{$('settingsDialog').close();refreshCatalog();$('catalogDialog').showModal();};$('mobileSettings').onclick=()=>{menu.close();$('settingsDialog').showModal();};
  $('mobileMenuClose').onclick=()=>menu.close();$('mobileContentClose').onclick=()=>detail.close();
  detail.addEventListener('close',()=>{if(!detail.open)storage.append(...content.children);});
  for(const d of [menu,detail]){d.addEventListener('keydown',e=>e.stopPropagation());d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});}
@@ -828,22 +836,22 @@ try{const f=readFolder().find(x=>x.name===currentLayout);if(f){const d=f.data;sa
 </script>
 <script>
 const manualUpdate=document.getElementById('manualUpdate');
-manualUpdate.onclick=()=>{document.getElementById('mobileMainMenu').close();alert('更新機能はHTTPSで公開したPWAで利用できます。');};
+manualUpdate.onclick=()=>{document.getElementById('settingsDialog').close();alert('更新機能はHTTPSで公開したPWAで利用できます。');};
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
  window.addEventListener('load', async () => {
   const sw=navigator.serviceWorker; let reg,accepted=false,box,bar,detail,title,button,checking=false;
   function panel(){if(box)return;box=document.createElement('div');box.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);width:360px;max-width:90vw;box-sizing:border-box;z-index:99999;background:#19222e;color:#fff;padding:14px;border:1px solid #39c5e9;border-radius:10px;box-shadow:0 3px 15px #0008';box.setAttribute('role','status');title=document.createElement('div');bar=document.createElement('progress');bar.max=100;bar.style.cssText='width:100%;height:12px;accent-color:#39c5e9;margin:8px 0';detail=document.createElement('div');detail.style.fontSize='12px';button=document.createElement('button');button.hidden=true;button.style.cssText='margin-top:10px;width:100%;background:#147e9b;color:white';box.append(title,bar,detail,button);document.body.append(box);}
   function status(message,description){panel();title.textContent=message;detail.textContent=description;bar.hidden=true;button.hidden=false;button.disabled=false;button.textContent="閉じる";button.onclick=()=>{box.remove();box=null;};}
-  function progress(d){if(!sw.controller)return;panel();bar.hidden=false;title.textContent='アップデートをダウンロード中';button.hidden=true;const n=d.loaded,t=d.total;const pct=t>0?Math.min(99,Math.floor(n/t*100)):null;if(pct===null)bar.removeAttribute('value');else bar.value=pct;detail.textContent=n.toLocaleString()+' / '+(t>0?t.toLocaleString():'不明')+' bytes'+(pct===null?'':' ・ '+pct+'%');}
+  function progress(d){if(!sw.controller)return;panel();bar.hidden=false;title.textContent='アップデートをダウンロード中';button.hidden=true;const n=d.loaded,t=d.total;const pct=t>0?Math.min(100,Math.floor(n/t*100)):null;if(pct===null)bar.removeAttribute('value');else bar.value=pct;detail.textContent=n.toLocaleString()+' / '+(t>0?t.toLocaleString():'不明')+' bytes'+(pct===null?'':' ・ '+pct+'%');}
   function offer(){if(!reg?.waiting||!sw.controller)return;panel();bar.hidden=false;title.textContent='ダウンロード完了・更新できます';bar.value=100;detail.textContent=detail.textContent.replace(/ ・ \d+%$/,' ・ 100%');if(!detail.textContent)detail.textContent='100%';button.hidden=false;button.disabled=false;button.textContent='今すぐ更新';button.onclick=()=>{if(!confirm('作業を保存してから更新してください。今すぐ更新しますか？'))return;if(reg.waiting){accepted=true;button.disabled=true;title.textContent='更新を適用中…';reg.waiting.postMessage({type:'SKIP_WAITING'});}else location.reload();};}
   sw.addEventListener('message',e=>{const d=e.data;if(d?.type==='UPDATE_PROGRESS')progress(d);if(d?.type==='UPDATE_FAILED'&&sw.controller){status('更新の取得に失敗しました','メニューから再試行できます。');}});
   sw.addEventListener('controllerchange',()=>{if(accepted)location.reload();});
   const watched=new WeakSet();
-  function watch(){const w=reg?.installing;if(!w||watched.has(w))return;watched.add(w);w.postMessage({type:'GET_PROGRESS'});w.addEventListener('statechange',()=>{if(w.state==='installed')offer();if(w.state==='redundant'&&sw.controller&&!reg.waiting)status('更新の取得に失敗しました','メニューから再試行できます。');});}
+  function watch(){const w=reg?.installing;if(!w||watched.has(w))return;watched.add(w);w.postMessage({type:'GET_PROGRESS'});w.addEventListener('statechange',()=>{if(w.state==='installed'){offer();setTimeout(offer,100);setTimeout(offer,500);}if(w.state==='redundant'&&sw.controller&&!reg.waiting)status('更新の取得に失敗しました','メニューから再試行できます。');});}
   async function register(){if(reg)return reg;reg=await sw.register('./sw.js',{updateViaCache:'none'});reg.addEventListener('updatefound',watch);watch();return reg;}
   async function check(manual=false){if(checking||accepted)return;checking=true;manualUpdate.disabled=true;try{await register();if(reg.waiting){offer();return;}if(manual){panel();title.textContent='アップデートを確認中…';detail.textContent='現在のバージョン：'+APP_VERSION;bar.hidden=false;bar.removeAttribute('value');button.hidden=true;}await reg.update();watch();if(reg.waiting){offer();return;}if(reg.installing){reg.installing.postMessage({type:'GET_PROGRESS'});return;}if(manual)status('現在のバージョンは最新です',APP_VERSION);}catch(e){if(manual)status('更新を確認できませんでした','インターネット接続を確認して、もう一度お試しください。');else console.warn('PWA update failed',e);}finally{checking=false;manualUpdate.disabled=false;}}
-  manualUpdate.onclick=()=>{document.getElementById('mobileMainMenu').close();check(true);};
-  check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+  manualUpdate.onclick=()=>{document.getElementById('settingsDialog').close();check(true);};
+  setInterval(()=>{if(reg?.waiting&&!accepted&&(!box||button.hidden))offer();},1000);check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
  });
 }
 </script></body>
